@@ -1,0 +1,15 @@
+services:
+  tidyscope:
+    build: .
+    image: tidyscope:latest
+    ports:
+      - "8000:8000"
+    environment:
+      MAX_UPLOAD_MB: "25"
+      SESSION_TTL_HOURS: "24"
+    volumes:
+      - uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  uploads:

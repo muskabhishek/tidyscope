@@ -1,0 +1,4658 @@
+{
+ "meta": {
+  "filename": "sleep_health.csv",
+  "file_type": "csv",
+  "size_bytes": 24137,
+  "n_rows": 374,
+  "n_columns": 13,
+  "encoding": "utf-8-sig",
+  "delimiter": ",",
+  "sheet_name": null,
+  "sheet_names": [],
+  "renamed_columns": {},
+  "empty_rows_removed": 0,
+  "empty_columns_removed": [],
+  "notes": []
+ },
+ "quality": {
+  "score": 83.7,
+  "grade": "B",
+  "dimensions": {
+   "completeness": 100.0,
+   "validity": 100.0,
+   "consistency": 99.6,
+   "uniqueness": 35.3
+  },
+  "details": {
+   "missing_cells": 0,
+   "invalid_cells": 0,
+   "inconsistent_cells": 21,
+   "duplicate_rows": 242
+  }
+ },
+ "schema": {
+  "Person ID": {
+   "name": "Person ID",
+   "semantic_type": "identifier",
+   "target_dtype": "int",
+   "role": "identifier",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 374,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [],
+   "evidence": [
+    "100% of values are numbers.",
+    "Name looks like an ID and 100% of values are unique \u2014 excluded from statistics and modelling."
+   ],
+   "missing_count": 0
+  },
+  "Gender": {
+   "name": "Gender",
+   "semantic_type": "binary",
+   "target_dtype": "category",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 2,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [],
+   "evidence": [
+    "2 distinct labels across 374 values."
+   ],
+   "missing_count": 0
+  },
+  "Age": {
+   "name": "Age",
+   "semantic_type": "numeric_continuous",
+   "target_dtype": "int",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 31,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [],
+   "evidence": [
+    "100% of values are numbers."
+   ],
+   "missing_count": 0
+  },
+  "Occupation": {
+   "name": "Occupation",
+   "semantic_type": "categorical",
+   "target_dtype": "category",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 11,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [
+    {
+     "canonical": "Engineer",
+     "variants": [
+      "Software Engineer"
+     ],
+     "counts": {
+      "Engineer": 63,
+      "Software Engineer": 4
+     },
+     "confidence": "low",
+     "kind": "subset",
+     "reason": "One label contains the other but adds ['software'], which may be a real distinction \u2014 please confirm."
+    }
+   ],
+   "evidence": [
+    "11 distinct labels across 374 values."
+   ],
+   "missing_count": 0
+  },
+  "Sleep Duration": {
+   "name": "Sleep Duration",
+   "semantic_type": "numeric_continuous",
+   "target_dtype": "float",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 27,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [],
+   "evidence": [
+    "100% of values are numbers."
+   ],
+   "missing_count": 0
+  },
+  "Quality of Sleep": {
+   "name": "Quality of Sleep",
+   "semantic_type": "numeric_discrete",
+   "target_dtype": "int",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 6,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [],
+   "evidence": [
+    "100% of values are numbers.",
+    "Whole numbers with only 6 distinct values \u2014 likely a rating/ordinal scale."
+   ],
+   "missing_count": 0
+  },
+  "Physical Activity Level": {
+   "name": "Physical Activity Level",
+   "semantic_type": "numeric_continuous",
+   "target_dtype": "int",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 16,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [],
+   "evidence": [
+    "100% of values are numbers."
+   ],
+   "missing_count": 0
+  },
+  "Stress Level": {
+   "name": "Stress Level",
+   "semantic_type": "numeric_discrete",
+   "target_dtype": "int",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 6,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [],
+   "evidence": [
+    "100% of values are numbers.",
+    "Whole numbers with only 6 distinct values \u2014 likely a rating/ordinal scale."
+   ],
+   "missing_count": 0
+  },
+  "BMI Category": {
+   "name": "BMI Category",
+   "semantic_type": "categorical",
+   "target_dtype": "category",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 4,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [
+    {
+     "canonical": "Normal",
+     "variants": [
+      "Normal Weight"
+     ],
+     "counts": {
+      "Normal": 195,
+      "Normal Weight": 21
+     },
+     "confidence": "medium",
+     "kind": "subset",
+     "reason": "Differ only by the generic word(s) ['weight']."
+    }
+   ],
+   "evidence": [
+    "4 distinct labels across 374 values."
+   ],
+   "missing_count": 0
+  },
+  "Blood Pressure": {
+   "name": "Blood Pressure",
+   "semantic_type": "compound",
+   "target_dtype": "string",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 25,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": {
+    "separator": "/",
+    "new_columns": [
+     "Systolic BP",
+     "Diastolic BP"
+    ]
+   },
+   "category_variants": [],
+   "evidence": [
+    "Values look like two numbers joined by '/' (e.g. '126/83'); they should be split into separate numeric columns."
+   ],
+   "missing_count": 0
+  },
+  "Heart Rate": {
+   "name": "Heart Rate",
+   "semantic_type": "numeric_continuous",
+   "target_dtype": "int",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 19,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [],
+   "evidence": [
+    "100% of values are numbers."
+   ],
+   "missing_count": 0
+  },
+  "Daily Steps": {
+   "name": "Daily Steps",
+   "semantic_type": "numeric_continuous",
+   "target_dtype": "int",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 20,
+   "missing_tokens": {},
+   "ambiguous_tokens": {},
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [],
+   "evidence": [
+    "100% of values are numbers."
+   ],
+   "missing_count": 0
+  },
+  "Sleep Disorder": {
+   "name": "Sleep Disorder",
+   "semantic_type": "categorical",
+   "target_dtype": "category",
+   "role": "feature",
+   "n_rows": 374,
+   "n_values": 374,
+   "n_unique": 3,
+   "missing_tokens": {},
+   "ambiguous_tokens": {
+    "None": {
+     "count": 219,
+     "decision": "category",
+     "reason": "'None' appears 219 times (59%) next to other labels (Sleep Apnea, Insomnia), so it most likely means 'no sleep disorder' rather than a missing value."
+    }
+   },
+   "whitespace_issues": 0,
+   "numeric_strip": [],
+   "invalid_values": [],
+   "n_invalid": 0,
+   "compound": null,
+   "category_variants": [],
+   "evidence": [
+    "3 distinct labels (including 'None') across 374 values.",
+    "'None' appears 219 times (59%) next to other labels (Sleep Apnea, Insomnia), so it most likely means 'no sleep disorder' rather than a missing value."
+   ],
+   "missing_count": 0
+  }
+ },
+ "plan": [
+  {
+   "column": "Sleep Disorder",
+   "reason": "'None' appears 219 times (59%) next to other labels (Sleep Apnea, Insomnia), so it most likely means 'no sleep disorder' rather than a missing value.",
+   "confidence": "medium",
+   "enabled": false,
+   "op_id": "b5986d7acb",
+   "tokens": [
+    "None"
+   ],
+   "kind": "replace_with_missing",
+   "title": "Mark 'None' as missing in 'Sleep Disorder'",
+   "explanation": {
+    "learn": "Not applied: 'None' appears 219 times (59%) next to other labels (Sleep Apnea, Insomnia), so it most likely means 'no sleep disorder' rather than a missing value. Pandas would normally turn 'None' into a missing value automatically \u2014 a classic trap. Enable this step only if it really means 'not recorded' here.",
+    "analyst": "Kept 'None' as a category. 'None' appears 219 times (59%) next to other labels (Sleep Apnea, Insomnia), so it most likely means 'no sleep disorder' rather than a missing value.",
+    "business": "Kept 'None' in 'Sleep Disorder' as a real answer, not a gap in the data."
+   },
+   "code": "df['Sleep Disorder'] = df['Sleep Disorder'].mask(df['Sleep Disorder'].str.lower().isin(['none']))"
+  },
+  {
+   "column": "Occupation",
+   "reason": "One label contains the other but adds ['software'], which may be a real distinction \u2014 please confirm.",
+   "confidence": "low",
+   "enabled": false,
+   "op_id": "0614a0ccee",
+   "mapping": {
+    "Software Engineer": "Engineer"
+   },
+   "kind": "merge_categories",
+   "title": "Merge labels in 'Occupation': 'Software Engineer' \u2192 'Engineer'",
+   "explanation": {
+    "learn": "'Occupation' contains labels that are written differently but mean the same thing ('Software Engineer' \u2192 'Engineer'). If we leave them apart, every count, chart and model treats them as separate groups. One label contains the other but adds ['software'], which may be a real distinction \u2014 please confirm.",
+    "analyst": "Recode 'Software Engineer' \u2192 'Engineer'. One label contains the other but adds ['software'], which may be a real distinction \u2014 please confirm.",
+    "business": "Possible duplicate labels in 'Occupation' ('Software Engineer' \u2192 'Engineer') \u2014 left separate; please confirm."
+   },
+   "code": "df['Occupation'] = df['Occupation'].replace({'Software Engineer': 'Engineer'})"
+  },
+  {
+   "column": "BMI Category",
+   "reason": "Differ only by the generic word(s) ['weight'].",
+   "confidence": "medium",
+   "enabled": true,
+   "op_id": "1a35bc7c15",
+   "mapping": {
+    "Normal Weight": "Normal"
+   },
+   "kind": "merge_categories",
+   "title": "Merge labels in 'BMI Category': 'Normal Weight' \u2192 'Normal'",
+   "explanation": {
+    "learn": "'BMI Category' contains labels that are written differently but mean the same thing ('Normal Weight' \u2192 'Normal'). If we leave them apart, every count, chart and model treats them as separate groups. Differ only by the generic word(s) ['weight'].",
+    "analyst": "Recode 'Normal Weight' \u2192 'Normal'. Differ only by the generic word(s) ['weight'].",
+    "business": "Combined duplicate spellings in 'BMI Category' ('Normal Weight' \u2192 'Normal')."
+   },
+   "code": "df['BMI Category'] = df['BMI Category'].replace({'Normal Weight': 'Normal'})"
+  },
+  {
+   "column": "Blood Pressure",
+   "reason": "Two numbers stored in one text field.",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "0ae074894f",
+   "separator": "/",
+   "new_columns": [
+    "Systolic BP",
+    "Diastolic BP"
+   ],
+   "kind": "split_compound",
+   "title": "Split 'Blood Pressure' into 'Systolic BP' and 'Diastolic BP'",
+   "explanation": {
+    "learn": "'Blood Pressure' stores two numbers in one text cell (like '126/83'). Text can't be averaged, plotted or used by a model, so we split it into two numeric columns, 'Systolic BP' and 'Diastolic BP'.",
+    "analyst": "Split on '/' \u2192 'Systolic BP' and 'Diastolic BP' (numeric); dropped original.",
+    "business": "Separated 'Blood Pressure' into 'Systolic BP' and 'Diastolic BP' so each can be analysed."
+   },
+   "code": "parts = df['Blood Pressure'].str.split('/', n=1, expand=True).reindex(columns=[0, 1])\ndf.insert(df.columns.get_loc('Blood Pressure') + 1, 'Systolic BP', pd.to_numeric(parts[0].str.strip(), errors='coerce'))\ndf.insert(df.columns.get_loc('Blood Pressure') + 2, 'Diastolic BP', pd.to_numeric(parts[1].str.strip(), errors='coerce'))\ndf = df.drop(columns=['Blood Pressure'])"
+  },
+  {
+   "column": "Gender",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "de13c52ef8",
+   "to": "category",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'Gender' to category",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'Gender' to a category which saves memory and tells every later step these are labels, not free text.",
+    "analyst": "'Gender' \u2192 category.",
+    "business": "Recognised 'Gender' as a category."
+   },
+   "code": "df['Gender'] = df['Gender'].astype('category')"
+  },
+  {
+   "column": "Age",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "882f8fae47",
+   "to": "int",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'Age' to whole number",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'Age' to a whole number so we can compute averages, spreads and correlations.",
+    "analyst": "'Age' \u2192 int.",
+    "business": "Recognised 'Age' as a whole number."
+   },
+   "code": "df['Age'] = pd.to_numeric(df['Age'].str.strip(), errors='coerce').astype('Int64')"
+  },
+  {
+   "column": "Occupation",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "14d9b0a906",
+   "to": "category",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'Occupation' to category",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'Occupation' to a category which saves memory and tells every later step these are labels, not free text.",
+    "analyst": "'Occupation' \u2192 category.",
+    "business": "Recognised 'Occupation' as a category."
+   },
+   "code": "df['Occupation'] = df['Occupation'].astype('category')"
+  },
+  {
+   "column": "Sleep Duration",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "c8f85950e0",
+   "to": "float",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'Sleep Duration' to decimal number",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'Sleep Duration' to a decimal number so we can compute averages, spreads and correlations.",
+    "analyst": "'Sleep Duration' \u2192 float.",
+    "business": "Recognised 'Sleep Duration' as a decimal number."
+   },
+   "code": "df['Sleep Duration'] = pd.to_numeric(df['Sleep Duration'].str.strip(), errors='coerce').astype('float64')"
+  },
+  {
+   "column": "Quality of Sleep",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "a93f6ca78a",
+   "to": "int",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'Quality of Sleep' to whole number",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'Quality of Sleep' to a whole number so we can compute averages, spreads and correlations.",
+    "analyst": "'Quality of Sleep' \u2192 int.",
+    "business": "Recognised 'Quality of Sleep' as a whole number."
+   },
+   "code": "df['Quality of Sleep'] = pd.to_numeric(df['Quality of Sleep'].str.strip(), errors='coerce').astype('Int64')"
+  },
+  {
+   "column": "Physical Activity Level",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "725d7e2665",
+   "to": "int",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'Physical Activity Level' to whole number",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'Physical Activity Level' to a whole number so we can compute averages, spreads and correlations.",
+    "analyst": "'Physical Activity Level' \u2192 int.",
+    "business": "Recognised 'Physical Activity Level' as a whole number."
+   },
+   "code": "df['Physical Activity Level'] = pd.to_numeric(df['Physical Activity Level'].str.strip(), errors='coerce').astype('Int64')"
+  },
+  {
+   "column": "Stress Level",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "65ceafd89e",
+   "to": "int",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'Stress Level' to whole number",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'Stress Level' to a whole number so we can compute averages, spreads and correlations.",
+    "analyst": "'Stress Level' \u2192 int.",
+    "business": "Recognised 'Stress Level' as a whole number."
+   },
+   "code": "df['Stress Level'] = pd.to_numeric(df['Stress Level'].str.strip(), errors='coerce').astype('Int64')"
+  },
+  {
+   "column": "BMI Category",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "0e5e922319",
+   "to": "category",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'BMI Category' to category",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'BMI Category' to a category which saves memory and tells every later step these are labels, not free text.",
+    "analyst": "'BMI Category' \u2192 category.",
+    "business": "Recognised 'BMI Category' as a category."
+   },
+   "code": "df['BMI Category'] = df['BMI Category'].astype('category')"
+  },
+  {
+   "column": "Heart Rate",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "1928245026",
+   "to": "int",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'Heart Rate' to whole number",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'Heart Rate' to a whole number so we can compute averages, spreads and correlations.",
+    "analyst": "'Heart Rate' \u2192 int.",
+    "business": "Recognised 'Heart Rate' as a whole number."
+   },
+   "code": "df['Heart Rate'] = pd.to_numeric(df['Heart Rate'].str.strip(), errors='coerce').astype('Int64')"
+  },
+  {
+   "column": "Daily Steps",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "2be5285667",
+   "to": "int",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'Daily Steps' to whole number",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'Daily Steps' to a whole number so we can compute averages, spreads and correlations.",
+    "analyst": "'Daily Steps' \u2192 int.",
+    "business": "Recognised 'Daily Steps' as a whole number."
+   },
+   "code": "df['Daily Steps'] = pd.to_numeric(df['Daily Steps'].str.strip(), errors='coerce').astype('Int64')"
+  },
+  {
+   "column": "Sleep Disorder",
+   "reason": "",
+   "confidence": "high",
+   "enabled": true,
+   "op_id": "96fa59da07",
+   "to": "category",
+   "strip_chars": [],
+   "kind": "convert_type",
+   "title": "Convert 'Sleep Disorder' to category",
+   "explanation": {
+    "learn": "Files store everything as text. We convert 'Sleep Disorder' to a category which saves memory and tells every later step these are labels, not free text.",
+    "analyst": "'Sleep Disorder' \u2192 category.",
+    "business": "Recognised 'Sleep Disorder' as a category."
+   },
+   "code": "df['Sleep Disorder'] = df['Sleep Disorder'].astype('category')"
+  },
+  {
+   "column": null,
+   "reason": "242 row(s) (65%) repeat another row in every column except the ID. They may be different people with identical answers, so this is not applied automatically \u2014 but they will inflate model accuracy if left in both train and test.",
+   "confidence": "low",
+   "enabled": false,
+   "op_id": "e382632585",
+   "ignore_columns": [
+    "Person ID"
+   ],
+   "kind": "drop_duplicate_rows",
+   "title": "Remove duplicate rows (ignoring Person ID)",
+   "explanation": {
+    "learn": "Some rows are exact copies of each other apart from their ID (Person ID). Duplicates make some people count several times, which skews averages, and they leak between train and test sets so a model looks better than it really is. 242 row(s) (65%) repeat another row in every column except the ID. They may be different people with identical answers, so this is not applied automatically \u2014 but they will inflate model accuracy if left in both train and test.",
+    "analyst": "drop_duplicates excluding ['Person ID']. 242 row(s) (65%) repeat another row in every column except the ID. They may be different people with identical answers, so this is not applied automatically \u2014 but they will inflate model accuracy if left in both train and test.",
+    "business": "Found repeated records apart from their ID (Person ID) \u2014 kept for now. 242 row(s) (65%) repeat another row in every column except the ID. They may be different people with identical answers, so this is not applied automatically \u2014 but they will inflate model accuracy if left in both train and test."
+   },
+   "code": "df = df.drop_duplicates(subset=[c for c in df.columns if c not in ['Person ID']], ignore_index=True)"
+  }
+ ],
+ "log": [
+  {
+   "op_id": "b5986d7acb",
+   "title": "Mark 'None' as missing in 'Sleep Disorder'",
+   "status": "skipped",
+   "stats": {},
+   "error": null
+  },
+  {
+   "op_id": "0614a0ccee",
+   "title": "Merge labels in 'Occupation': 'Software Engineer' \u2192 'Engineer'",
+   "status": "skipped",
+   "stats": {},
+   "error": null
+  },
+  {
+   "op_id": "1a35bc7c15",
+   "title": "Merge labels in 'BMI Category': 'Normal Weight' \u2192 'Normal'",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 21
+   },
+   "error": null
+  },
+  {
+   "op_id": "0ae074894f",
+   "title": "Split 'Blood Pressure' into 'Systolic BP' and 'Diastolic BP'",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "unparsed_rows": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "de13c52ef8",
+   "title": "Convert 'Gender' to category",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "882f8fae47",
+   "title": "Convert 'Age' to whole number",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "14d9b0a906",
+   "title": "Convert 'Occupation' to category",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "c8f85950e0",
+   "title": "Convert 'Sleep Duration' to decimal number",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "a93f6ca78a",
+   "title": "Convert 'Quality of Sleep' to whole number",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "725d7e2665",
+   "title": "Convert 'Physical Activity Level' to whole number",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "65ceafd89e",
+   "title": "Convert 'Stress Level' to whole number",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "0e5e922319",
+   "title": "Convert 'BMI Category' to category",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "1928245026",
+   "title": "Convert 'Heart Rate' to whole number",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "2be5285667",
+   "title": "Convert 'Daily Steps' to whole number",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "96fa59da07",
+   "title": "Convert 'Sleep Disorder' to category",
+   "status": "applied",
+   "stats": {
+    "rows_affected": 374,
+    "coerced_to_missing": 0
+   },
+   "error": null
+  },
+  {
+   "op_id": "e382632585",
+   "title": "Remove duplicate rows (ignoring Person ID)",
+   "status": "skipped",
+   "stats": {},
+   "error": null
+  }
+ ],
+ "profile": {
+  "n_rows": 374,
+  "n_columns": 14,
+  "memory_bytes": 51231,
+  "missing_cells": 0,
+  "missing_pct": 0.0,
+  "duplicate_rows": 0,
+  "duplicate_rows_ignoring_ids": 242,
+  "identifier_columns": [
+   "Person ID"
+  ],
+  "type_counts": {
+   "identifier": 1,
+   "binary": 1,
+   "numeric_continuous": 7,
+   "categorical": 3,
+   "numeric_discrete": 2
+  },
+  "warnings": [
+   {
+    "level": "info",
+    "code": "small_dataset",
+    "message": "Only 374 rows. Statistics will be noisy and complex models may overfit."
+   },
+   {
+    "level": "critical",
+    "code": "duplicates",
+    "message": "242 rows (65%) duplicate another row (ignoring ID columns). Such heavy repetition suggests synthetic or resampled data."
+   }
+  ],
+  "columns": {
+   "Person ID": {
+    "name": "Person ID",
+    "dtype": "str",
+    "semantic_type": "identifier",
+    "role": "identifier",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 374,
+    "warnings": [],
+    "summary": "Identifier \u2014 excluded from analysis."
+   },
+   "Gender": {
+    "name": "Gender",
+    "dtype": "category",
+    "semantic_type": "binary",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 2,
+    "warnings": [],
+    "top_values": [
+     {
+      "value": "Male",
+      "count": 189,
+      "pct": 50.534759
+     },
+     {
+      "value": "Female",
+      "count": 185,
+      "pct": 49.465241
+     }
+    ],
+    "n_rare_labels": 0,
+    "other_count": 0,
+    "imbalance_ratio": 1.021622
+   },
+   "Age": {
+    "name": "Age",
+    "dtype": "Int64",
+    "semantic_type": "numeric_continuous",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 31,
+    "warnings": [],
+    "mean": 42.184492,
+    "std": 8.673133,
+    "min": 27.0,
+    "p25": 35.25,
+    "median": 43.0,
+    "p75": 50.0,
+    "max": 59.0,
+    "skew": 0.257222,
+    "kurtosis": -0.90978,
+    "zeros": 0,
+    "negatives": 0,
+    "outliers_iqr": 0,
+    "outlier_bounds": [
+     13.125,
+     72.125
+    ],
+    "histogram": {
+     "counts": [
+      6,
+      26,
+      18,
+      30,
+      2,
+      24,
+      40,
+      15,
+      16,
+      9,
+      64,
+      14,
+      0,
+      14,
+      20,
+      17,
+      24,
+      2,
+      11,
+      22
+     ],
+     "edges": [
+      27.0,
+      28.6,
+      30.2,
+      31.8,
+      33.4,
+      35.0,
+      36.6,
+      38.2,
+      39.8,
+      41.4,
+      43.0,
+      44.6,
+      46.2,
+      47.8,
+      49.4,
+      51.0,
+      52.6,
+      54.2,
+      55.8,
+      57.4,
+      59.0
+     ]
+    }
+   },
+   "Occupation": {
+    "name": "Occupation",
+    "dtype": "category",
+    "semantic_type": "categorical",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 11,
+    "warnings": [],
+    "top_values": [
+     {
+      "value": "Nurse",
+      "count": 73,
+      "pct": 19.518717
+     },
+     {
+      "value": "Doctor",
+      "count": 71,
+      "pct": 18.983957
+     },
+     {
+      "value": "Engineer",
+      "count": 63,
+      "pct": 16.84492
+     },
+     {
+      "value": "Lawyer",
+      "count": 47,
+      "pct": 12.566845
+     },
+     {
+      "value": "Teacher",
+      "count": 40,
+      "pct": 10.695187
+     },
+     {
+      "value": "Accountant",
+      "count": 37,
+      "pct": 9.893048
+     },
+     {
+      "value": "Salesperson",
+      "count": 32,
+      "pct": 8.55615
+     },
+     {
+      "value": "Software Engineer",
+      "count": 4,
+      "pct": 1.069519
+     },
+     {
+      "value": "Scientist",
+      "count": 4,
+      "pct": 1.069519
+     },
+     {
+      "value": "Sales Representative",
+      "count": 2,
+      "pct": 0.534759
+     },
+     {
+      "value": "Manager",
+      "count": 1,
+      "pct": 0.26738
+     }
+    ],
+    "n_rare_labels": 2,
+    "other_count": 0,
+    "imbalance_ratio": 73.0
+   },
+   "Sleep Duration": {
+    "name": "Sleep Duration",
+    "dtype": "float64",
+    "semantic_type": "numeric_continuous",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 27,
+    "warnings": [],
+    "mean": 7.132086,
+    "std": 0.795657,
+    "min": 5.8,
+    "p25": 6.4,
+    "median": 7.2,
+    "p75": 7.8,
+    "max": 8.5,
+    "skew": 0.037554,
+    "kurtosis": -1.286506,
+    "zeros": 0,
+    "negatives": 0,
+    "outliers_iqr": 0,
+    "outlier_bounds": [
+     4.3,
+     9.9
+    ],
+    "histogram": {
+     "counts": [
+      6,
+      31,
+      37,
+      13,
+      9,
+      46,
+      5,
+      5,
+      3,
+      19,
+      36,
+      19,
+      5,
+      10,
+      52,
+      7,
+      13,
+      26,
+      5,
+      27
+     ],
+     "edges": [
+      5.8,
+      5.935,
+      6.07,
+      6.205,
+      6.34,
+      6.475,
+      6.61,
+      6.745,
+      6.88,
+      7.015,
+      7.15,
+      7.285,
+      7.42,
+      7.555,
+      7.69,
+      7.825,
+      7.96,
+      8.095,
+      8.23,
+      8.365,
+      8.5
+     ]
+    }
+   },
+   "Quality of Sleep": {
+    "name": "Quality of Sleep",
+    "dtype": "Int64",
+    "semantic_type": "numeric_discrete",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 6,
+    "warnings": [],
+    "mean": 7.312834,
+    "std": 1.196956,
+    "min": 4.0,
+    "p25": 6.0,
+    "median": 7.0,
+    "p75": 8.0,
+    "max": 9.0,
+    "skew": -0.207448,
+    "kurtosis": -0.748276,
+    "zeros": 0,
+    "negatives": 0,
+    "outliers_iqr": 0,
+    "outlier_bounds": [
+     3.0,
+     11.0
+    ],
+    "histogram": {
+     "counts": [
+      5,
+      7,
+      105,
+      77,
+      109,
+      71
+     ],
+     "edges": [
+      4.0,
+      4.833333,
+      5.666667,
+      6.5,
+      7.333333,
+      8.166667,
+      9.0
+     ]
+    }
+   },
+   "Physical Activity Level": {
+    "name": "Physical Activity Level",
+    "dtype": "Int64",
+    "semantic_type": "numeric_continuous",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 16,
+    "warnings": [],
+    "mean": 59.171123,
+    "std": 20.830804,
+    "min": 30.0,
+    "p25": 45.0,
+    "median": 60.0,
+    "p75": 75.0,
+    "max": 90.0,
+    "skew": 0.074487,
+    "kurtosis": -1.266068,
+    "zeros": 0,
+    "negatives": 0,
+    "outliers_iqr": 0,
+    "outlier_bounds": [
+     0.0,
+     120.0
+    ],
+    "histogram": {
+     "counts": [
+      70,
+      4,
+      6,
+      2,
+      69,
+      4,
+      6,
+      0,
+      70,
+      2,
+      3,
+      0,
+      67,
+      2,
+      2,
+      67
+     ],
+     "edges": [
+      30.0,
+      33.75,
+      37.5,
+      41.25,
+      45.0,
+      48.75,
+      52.5,
+      56.25,
+      60.0,
+      63.75,
+      67.5,
+      71.25,
+      75.0,
+      78.75,
+      82.5,
+      86.25,
+      90.0
+     ]
+    }
+   },
+   "Stress Level": {
+    "name": "Stress Level",
+    "dtype": "Int64",
+    "semantic_type": "numeric_discrete",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 6,
+    "warnings": [],
+    "mean": 5.385027,
+    "std": 1.774526,
+    "min": 3.0,
+    "p25": 4.0,
+    "median": 5.0,
+    "p75": 7.0,
+    "max": 8.0,
+    "skew": 0.15433,
+    "kurtosis": -1.327307,
+    "zeros": 0,
+    "negatives": 0,
+    "outliers_iqr": 0,
+    "outlier_bounds": [
+     -0.5,
+     11.5
+    ],
+    "histogram": {
+     "counts": [
+      71,
+      70,
+      67,
+      46,
+      50,
+      70
+     ],
+     "edges": [
+      3.0,
+      3.833333,
+      4.666667,
+      5.5,
+      6.333333,
+      7.166667,
+      8.0
+     ]
+    }
+   },
+   "BMI Category": {
+    "name": "BMI Category",
+    "dtype": "category",
+    "semantic_type": "categorical",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 3,
+    "warnings": [],
+    "top_values": [
+     {
+      "value": "Normal",
+      "count": 216,
+      "pct": 57.754011
+     },
+     {
+      "value": "Overweight",
+      "count": 148,
+      "pct": 39.572193
+     },
+     {
+      "value": "Obese",
+      "count": 10,
+      "pct": 2.673797
+     }
+    ],
+    "n_rare_labels": 0,
+    "other_count": 0,
+    "imbalance_ratio": 21.6
+   },
+   "Systolic BP": {
+    "name": "Systolic BP",
+    "dtype": "int64",
+    "semantic_type": "numeric_continuous",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 18,
+    "warnings": [],
+    "mean": 128.553476,
+    "std": 7.748118,
+    "min": 115.0,
+    "p25": 125.0,
+    "median": 130.0,
+    "p75": 135.0,
+    "max": 142.0,
+    "skew": -0.035669,
+    "kurtosis": -0.893544,
+    "zeros": 0,
+    "negatives": 0,
+    "outliers_iqr": 0,
+    "outlier_bounds": [
+     110.0,
+     150.0
+    ],
+    "histogram": {
+     "counts": [
+      34,
+      2,
+      5,
+      45,
+      2,
+      0,
+      69,
+      2,
+      5,
+      2,
+      103,
+      3,
+      0,
+      29,
+      0,
+      0,
+      71,
+      2
+     ],
+     "edges": [
+      115.0,
+      116.5,
+      118.0,
+      119.5,
+      121.0,
+      122.5,
+      124.0,
+      125.5,
+      127.0,
+      128.5,
+      130.0,
+      131.5,
+      133.0,
+      134.5,
+      136.0,
+      137.5,
+      139.0,
+      140.5,
+      142.0
+     ]
+    }
+   },
+   "Diastolic BP": {
+    "name": "Diastolic BP",
+    "dtype": "int64",
+    "semantic_type": "numeric_continuous",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 17,
+    "warnings": [],
+    "mean": 84.649733,
+    "std": 6.161611,
+    "min": 75.0,
+    "p25": 80.0,
+    "median": 85.0,
+    "p75": 90.0,
+    "max": 95.0,
+    "skew": 0.37857,
+    "kurtosis": -0.838693,
+    "zeros": 0,
+    "negatives": 0,
+    "outliers_iqr": 0,
+    "outlier_bounds": [
+     65.0,
+     105.0
+    ],
+    "histogram": {
+     "counts": [
+      37,
+      2,
+      2,
+      1,
+      111,
+      4,
+      2,
+      4,
+      102,
+      4,
+      3,
+      2,
+      31,
+      2,
+      2,
+      0,
+      65
+     ],
+     "edges": [
+      75.0,
+      76.176471,
+      77.352941,
+      78.529412,
+      79.705882,
+      80.882353,
+      82.058824,
+      83.235294,
+      84.411765,
+      85.588235,
+      86.764706,
+      87.941176,
+      89.117647,
+      90.294118,
+      91.470588,
+      92.647059,
+      93.823529,
+      95.0
+     ]
+    }
+   },
+   "Heart Rate": {
+    "name": "Heart Rate",
+    "dtype": "Int64",
+    "semantic_type": "numeric_continuous",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 19,
+    "warnings": [
+     {
+      "level": "info",
+      "code": "skewed",
+      "message": "Strongly skewed to the right (long tail of high values); median is more representative than mean."
+     }
+    ],
+    "mean": 70.165775,
+    "std": 4.135676,
+    "min": 65.0,
+    "p25": 68.0,
+    "median": 70.0,
+    "p75": 72.0,
+    "max": 86.0,
+    "skew": 1.224824,
+    "kurtosis": 2.286455,
+    "zeros": 0,
+    "negatives": 0,
+    "outliers_iqr": 15,
+    "outlier_bounds": [
+     62.0,
+     78.0
+    ],
+    "histogram": {
+     "counts": [
+      67,
+      2,
+      94,
+      2,
+      76,
+      0,
+      69,
+      2,
+      2,
+      38,
+      2,
+      5,
+      0,
+      3,
+      2,
+      1,
+      2,
+      2,
+      5
+     ],
+     "edges": [
+      65.0,
+      66.105263,
+      67.210526,
+      68.315789,
+      69.421053,
+      70.526316,
+      71.631579,
+      72.736842,
+      73.842105,
+      74.947368,
+      76.052632,
+      77.157895,
+      78.263158,
+      79.368421,
+      80.473684,
+      81.578947,
+      82.684211,
+      83.789474,
+      84.894737,
+      86.0
+     ]
+    }
+   },
+   "Daily Steps": {
+    "name": "Daily Steps",
+    "dtype": "Int64",
+    "semantic_type": "numeric_continuous",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 20,
+    "warnings": [],
+    "mean": 6816.84492,
+    "std": 1617.915679,
+    "min": 3000.0,
+    "p25": 5600.0,
+    "median": 7000.0,
+    "p75": 8000.0,
+    "max": 10000.0,
+    "skew": 0.178277,
+    "kurtosis": -0.394031,
+    "zeros": 0,
+    "negatives": 0,
+    "outliers_iqr": 0,
+    "outlier_bounds": [
+     2000.0,
+     11600.0
+    ],
+    "histogram": {
+     "counts": [
+      5,
+      3,
+      5,
+      4,
+      0,
+      70,
+      2,
+      6,
+      68,
+      1,
+      3,
+      66,
+      4,
+      0,
+      101,
+      0,
+      0,
+      0,
+      0,
+      36
+     ],
+     "edges": [
+      3000.0,
+      3350.0,
+      3700.0,
+      4050.0,
+      4400.0,
+      4750.0,
+      5100.0,
+      5450.0,
+      5800.0,
+      6150.0,
+      6500.0,
+      6850.0,
+      7200.0,
+      7550.0,
+      7900.0,
+      8250.0,
+      8600.0,
+      8950.0,
+      9300.0,
+      9650.0,
+      10000.0
+     ]
+    }
+   },
+   "Sleep Disorder": {
+    "name": "Sleep Disorder",
+    "dtype": "category",
+    "semantic_type": "categorical",
+    "role": "feature",
+    "count": 374,
+    "missing": 0,
+    "missing_pct": 0.0,
+    "unique": 3,
+    "warnings": [],
+    "top_values": [
+     {
+      "value": "None",
+      "count": 219,
+      "pct": 58.55615
+     },
+     {
+      "value": "Sleep Apnea",
+      "count": 78,
+      "pct": 20.855615
+     },
+     {
+      "value": "Insomnia",
+      "count": 77,
+      "pct": 20.588235
+     }
+    ],
+    "n_rare_labels": 0,
+    "other_count": 0,
+    "imbalance_ratio": 2.844156
+   }
+  }
+ },
+ "eda": {
+  "target": {
+   "column": "Sleep Disorder",
+   "mode": "auto",
+   "candidates": [
+    {
+     "column": "Sleep Disorder",
+     "score": 5.0,
+     "kind": "categorical",
+     "reasons": [
+      "name looks like an outcome",
+      "it is the last column, where targets usually live",
+      "3 classes \u2014 suits classification"
+     ]
+    },
+    {
+     "column": "Gender",
+     "score": 1.0,
+     "kind": "categorical",
+     "reasons": [
+      "2 classes \u2014 suits classification"
+     ]
+    },
+    {
+     "column": "BMI Category",
+     "score": 1.0,
+     "kind": "categorical",
+     "reasons": [
+      "3 classes \u2014 suits classification"
+     ]
+    }
+   ],
+   "analysis": {
+    "column": "Sleep Disorder",
+    "problem_type": "classification",
+    "n": 374,
+    "missing": 0,
+    "classes": [
+     {
+      "value": "None",
+      "count": 219,
+      "pct": 58.55615
+     },
+     {
+      "value": "Sleep Apnea",
+      "count": 78,
+      "pct": 20.855615
+     },
+     {
+      "value": "Insomnia",
+      "count": 77,
+      "pct": 20.588235
+     }
+    ],
+    "majority_share": 0.585561,
+    "minority_share": 0.205882,
+    "drivers": [
+     {
+      "column": "Diastolic BP",
+      "kind": "numeric",
+      "measure": "eta",
+      "value": 0.768796,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "strong",
+      "chart": {
+       "type": "group_stats",
+       "value_column": "Diastolic BP",
+       "group_column": "Sleep Disorder",
+       "overall_mean": 84.649733,
+       "groups": [
+        {
+         "group": "Sleep Apnea",
+         "n": 78,
+         "mean": 92.717949,
+         "median": 95.0,
+         "q1": 95.0,
+         "q3": 95.0,
+         "min": 75.0,
+         "max": 95.0
+        },
+        {
+         "group": "Insomnia",
+         "n": 77,
+         "mean": 86.857143,
+         "median": 85.0,
+         "q1": 85.0,
+         "q3": 90.0,
+         "min": 75.0,
+         "max": 95.0
+        },
+        {
+         "group": "None",
+         "n": 219,
+         "mean": 81.0,
+         "median": 80.0,
+         "q1": 80.0,
+         "q3": 85.0,
+         "min": 75.0,
+         "max": 95.0
+        }
+       ]
+      }
+     },
+     {
+      "column": "Occupation",
+      "kind": "categorical",
+      "measure": "cramers_v",
+      "value": 0.73444,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "strong",
+      "chart": {
+       "type": "stacked_share",
+       "row_column": "Occupation",
+       "series_column": "Sleep Disorder",
+       "series": [
+        "None",
+        "Sleep Apnea",
+        "Insomnia"
+       ],
+       "overall": [
+        0.585561,
+        0.208556,
+        0.205882
+       ],
+       "rows": [
+        {
+         "row": "Nurse",
+         "n": 73,
+         "shares": [
+          0.123288,
+          0.835616,
+          0.041096
+         ]
+        },
+        {
+         "row": "Doctor",
+         "n": 71,
+         "shares": [
+          0.901408,
+          0.056338,
+          0.042254
+         ]
+        },
+        {
+         "row": "Engineer",
+         "n": 63,
+         "shares": [
+          0.904762,
+          0.015873,
+          0.079365
+         ]
+        },
+        {
+         "row": "Lawyer",
+         "n": 47,
+         "shares": [
+          0.893617,
+          0.06383,
+          0.042553
+         ]
+        },
+        {
+         "row": "Teacher",
+         "n": 40,
+         "shares": [
+          0.225,
+          0.1,
+          0.675
+         ]
+        },
+        {
+         "row": "Accountant",
+         "n": 37,
+         "shares": [
+          0.810811,
+          0.0,
+          0.189189
+         ]
+        },
+        {
+         "row": "Salesperson",
+         "n": 32,
+         "shares": [
+          0.0625,
+          0.03125,
+          0.90625
+         ]
+        },
+        {
+         "row": "Scientist",
+         "n": 4,
+         "shares": [
+          0.5,
+          0.5,
+          0.0
+         ]
+        },
+        {
+         "row": "Software Engineer",
+         "n": 4,
+         "shares": [
+          0.75,
+          0.0,
+          0.25
+         ]
+        },
+        {
+         "row": "Sales Representative",
+         "n": 2,
+         "shares": [
+          0.0,
+          1.0,
+          0.0
+         ]
+        },
+        {
+         "row": "Manager",
+         "n": 1,
+         "shares": [
+          1.0,
+          0.0,
+          0.0
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "column": "Systolic BP",
+      "kind": "numeric",
+      "measure": "eta",
+      "value": 0.732359,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "strong",
+      "chart": {
+       "type": "group_stats",
+       "value_column": "Systolic BP",
+       "group_column": "Sleep Disorder",
+       "overall_mean": 128.553476,
+       "groups": [
+        {
+         "group": "Sleep Apnea",
+         "n": 78,
+         "mean": 137.769231,
+         "median": 140.0,
+         "q1": 140.0,
+         "q3": 140.0,
+         "min": 115.0,
+         "max": 140.0
+        },
+        {
+         "group": "Insomnia",
+         "n": 77,
+         "mean": 132.038961,
+         "median": 130.0,
+         "q1": 130.0,
+         "q3": 135.0,
+         "min": 115.0,
+         "max": 142.0
+        },
+        {
+         "group": "None",
+         "n": 219,
+         "mean": 124.045662,
+         "median": 125.0,
+         "q1": 120.0,
+         "q3": 130.0,
+         "min": 115.0,
+         "max": 140.0
+        }
+       ]
+      }
+     },
+     {
+      "column": "BMI Category",
+      "kind": "categorical",
+      "measure": "cramers_v",
+      "value": 0.56992,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "strong",
+      "chart": {
+       "type": "stacked_share",
+       "row_column": "BMI Category",
+       "series_column": "Sleep Disorder",
+       "series": [
+        "None",
+        "Sleep Apnea",
+        "Insomnia"
+       ],
+       "overall": [
+        0.585561,
+        0.208556,
+        0.205882
+       ],
+       "rows": [
+        {
+         "row": "Normal",
+         "n": 216,
+         "shares": [
+          0.925926,
+          0.032407,
+          0.041667
+         ]
+        },
+        {
+         "row": "Overweight",
+         "n": 148,
+         "shares": [
+          0.128378,
+          0.439189,
+          0.432432
+         ]
+        },
+        {
+         "row": "Obese",
+         "n": 10,
+         "shares": [
+          0.0,
+          0.6,
+          0.4
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "column": "Age",
+      "kind": "numeric",
+      "measure": "eta",
+      "value": 0.489357,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "moderate",
+      "chart": {
+       "type": "group_stats",
+       "value_column": "Age",
+       "group_column": "Sleep Disorder",
+       "overall_mean": 42.184492,
+       "groups": [
+        {
+         "group": "Sleep Apnea",
+         "n": 78,
+         "mean": 49.705128,
+         "median": 50.0,
+         "q1": 49.0,
+         "q3": 57.75,
+         "min": 28.0,
+         "max": 59.0
+        },
+        {
+         "group": "Insomnia",
+         "n": 77,
+         "mean": 43.519481,
+         "median": 44.0,
+         "q1": 43.0,
+         "q3": 45.0,
+         "min": 28.0,
+         "max": 53.0
+        },
+        {
+         "group": "None",
+         "n": 219,
+         "mean": 39.03653,
+         "median": 38.0,
+         "q1": 32.0,
+         "q3": 43.0,
+         "min": 27.0,
+         "max": 59.0
+        }
+       ]
+      }
+     },
+     {
+      "column": "Physical Activity Level",
+      "kind": "numeric",
+      "measure": "eta",
+      "value": 0.438464,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "moderate",
+      "chart": {
+       "type": "group_stats",
+       "value_column": "Physical Activity Level",
+       "group_column": "Sleep Disorder",
+       "overall_mean": 59.171123,
+       "groups": [
+        {
+         "group": "Sleep Apnea",
+         "n": 78,
+         "mean": 74.794872,
+         "median": 75.0,
+         "q1": 75.0,
+         "q3": 90.0,
+         "min": 30.0,
+         "max": 90.0
+        },
+        {
+         "group": "None",
+         "n": 219,
+         "mean": 57.949772,
+         "median": 60.0,
+         "q1": 30.0,
+         "q3": 75.0,
+         "min": 30.0,
+         "max": 90.0
+        },
+        {
+         "group": "Insomnia",
+         "n": 77,
+         "mean": 46.818182,
+         "median": 45.0,
+         "q1": 45.0,
+         "q3": 45.0,
+         "min": 30.0,
+         "max": 90.0
+        }
+       ]
+      }
+     },
+     {
+      "column": "Heart Rate",
+      "kind": "numeric",
+      "measure": "eta",
+      "value": 0.388369,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "moderate",
+      "chart": {
+       "type": "group_stats",
+       "value_column": "Heart Rate",
+       "group_column": "Sleep Disorder",
+       "overall_mean": 70.165775,
+       "groups": [
+        {
+         "group": "Sleep Apnea",
+         "n": 78,
+         "mean": 73.089744,
+         "median": 75.0,
+         "q1": 68.0,
+         "q3": 75.0,
+         "min": 68.0,
+         "max": 86.0
+        },
+        {
+         "group": "Insomnia",
+         "n": 77,
+         "mean": 70.467532,
+         "median": 72.0,
+         "q1": 65.0,
+         "q3": 72.0,
+         "min": 65.0,
+         "max": 85.0
+        },
+        {
+         "group": "None",
+         "n": 219,
+         "mean": 69.018265,
+         "median": 70.0,
+         "q1": 68.0,
+         "q3": 70.0,
+         "min": 65.0,
+         "max": 77.0
+        }
+       ]
+      }
+     },
+     {
+      "column": "Sleep Duration",
+      "kind": "numeric",
+      "measure": "eta",
+      "value": 0.383128,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "moderate",
+      "chart": {
+       "type": "group_stats",
+       "value_column": "Sleep Duration",
+       "group_column": "Sleep Disorder",
+       "overall_mean": 7.132086,
+       "groups": [
+        {
+         "group": "None",
+         "n": 219,
+         "mean": 7.358447,
+         "median": 7.4,
+         "q1": 7.1,
+         "q3": 7.8,
+         "min": 6.0,
+         "max": 8.5
+        },
+        {
+         "group": "Sleep Apnea",
+         "n": 78,
+         "mean": 7.032051,
+         "median": 6.8,
+         "q1": 6.1,
+         "q3": 8.1,
+         "min": 5.8,
+         "max": 8.2
+        },
+        {
+         "group": "Insomnia",
+         "n": 77,
+         "mean": 6.58961,
+         "median": 6.5,
+         "q1": 6.4,
+         "q3": 6.6,
+         "min": 5.9,
+         "max": 8.3
+        }
+       ]
+      }
+     },
+     {
+      "column": "Gender",
+      "kind": "categorical",
+      "measure": "cramers_v",
+      "value": 0.374456,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "moderate",
+      "chart": {
+       "type": "stacked_share",
+       "row_column": "Gender",
+       "series_column": "Sleep Disorder",
+       "series": [
+        "None",
+        "Sleep Apnea",
+        "Insomnia"
+       ],
+       "overall": [
+        0.585561,
+        0.208556,
+        0.205882
+       ],
+       "rows": [
+        {
+         "row": "Male",
+         "n": 189,
+         "shares": [
+          0.724868,
+          0.058201,
+          0.216931
+         ]
+        },
+        {
+         "row": "Female",
+         "n": 185,
+         "shares": [
+          0.443243,
+          0.362162,
+          0.194595
+         ]
+        }
+       ]
+      }
+     },
+     {
+      "column": "Quality of Sleep",
+      "kind": "numeric",
+      "measure": "eta",
+      "value": 0.359888,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "moderate",
+      "chart": {
+       "type": "group_stats",
+       "value_column": "Quality of Sleep",
+       "group_column": "Sleep Disorder",
+       "overall_mean": 7.312834,
+       "groups": [
+        {
+         "group": "None",
+         "n": 219,
+         "mean": 7.625571,
+         "median": 8.0,
+         "q1": 7.0,
+         "q3": 8.0,
+         "min": 6.0,
+         "max": 9.0
+        },
+        {
+         "group": "Sleep Apnea",
+         "n": 78,
+         "mean": 7.205128,
+         "median": 6.0,
+         "q1": 6.0,
+         "q3": 9.0,
+         "min": 4.0,
+         "max": 9.0
+        },
+        {
+         "group": "Insomnia",
+         "n": 77,
+         "mean": 6.532468,
+         "median": 7.0,
+         "q1": 6.0,
+         "q3": 7.0,
+         "min": 4.0,
+         "max": 9.0
+        }
+       ]
+      }
+     },
+     {
+      "column": "Daily Steps",
+      "kind": "numeric",
+      "measure": "eta",
+      "value": 0.343264,
+      "p_value": 0.0,
+      "n": 374,
+      "strength": "moderate",
+      "chart": {
+       "type": "group_stats",
+       "value_column": "Daily Steps",
+       "group_column": "Sleep Disorder",
+       "overall_mean": 6816.84492,
+       "groups": [
+        {
+         "group": "Sleep Apnea",
+         "n": 78,
+         "mean": 7619.230769,
+         "median": 7000.0,
+         "q1": 7000.0,
+         "q3": 10000.0,
+         "min": 3000.0,
+         "max": 10000.0
+        },
+        {
+         "group": "None",
+         "n": 219,
+         "mean": 6852.968037,
+         "median": 7000.0,
+         "q1": 5000.0,
+         "q3": 8000.0,
+         "min": 4200.0,
+         "max": 10000.0
+        },
+        {
+         "group": "Insomnia",
+         "n": 77,
+         "mean": 5901.298701,
+         "median": 6000.0,
+         "q1": 6000.0,
+         "q3": 6000.0,
+         "min": 3000.0,
+         "max": 10000.0
+        }
+       ]
+      }
+     },
+     {
+      "column": "Stress Level",
+      "kind": "numeric",
+      "measure": "eta",
+      "value": 0.185405,
+      "p_value": 0.00152,
+      "n": 374,
+      "strength": "weak",
+      "chart": {
+       "type": "group_stats",
+       "value_column": "Stress Level",
+       "group_column": "Sleep Disorder",
+       "overall_mean": 5.385027,
+       "groups": [
+        {
+         "group": "Insomnia",
+         "n": 77,
+         "mean": 5.87013,
+         "median": 7.0,
+         "q1": 4.0,
+         "q3": 7.0,
+         "min": 3.0,
+         "max": 8.0
+        },
+        {
+         "group": "Sleep Apnea",
+         "n": 78,
+         "mean": 5.666667,
+         "median": 7.0,
+         "q1": 3.0,
+         "q3": 8.0,
+         "min": 3.0,
+         "max": 8.0
+        },
+        {
+         "group": "None",
+         "n": 219,
+         "mean": 5.114155,
+         "median": 5.0,
+         "q1": 4.0,
+         "q3": 6.0,
+         "min": 3.0,
+         "max": 8.0
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "associations": {
+   "columns": [
+    "Gender",
+    "Age",
+    "Occupation",
+    "Sleep Duration",
+    "Quality of Sleep",
+    "Physical Activity Level",
+    "Stress Level",
+    "BMI Category",
+    "Systolic BP",
+    "Diastolic BP",
+    "Heart Rate",
+    "Daily Steps",
+    "Sleep Disorder"
+   ],
+   "kinds": [
+    "categorical",
+    "numeric",
+    "categorical",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "categorical",
+    "numeric",
+    "numeric",
+    "numeric",
+    "numeric",
+    "categorical"
+   ],
+   "matrix": [
+    [
+     1.0,
+     0.596358,
+     0.841538,
+     0.121579,
+     0.291366,
+     0.001454,
+     0.396018,
+     0.361336,
+     0.210527,
+     0.268378,
+     0.217105,
+     0.014509,
+     0.374456
+    ],
+    [
+     0.596358,
+     1.0,
+     0.760592,
+     0.344709,
+     0.473734,
+     0.178993,
+     0.422344,
+     0.532677,
+     0.605878,
+     0.593839,
+     0.225606,
+     0.057973,
+     0.489357
+    ],
+    [
+     0.841538,
+     0.760592,
+     1.0,
+     0.601766,
+     0.672673,
+     0.584067,
+     0.610999,
+     0.681317,
+     0.81698,
+     0.856845,
+     0.599748,
+     0.538243,
+     0.73444
+    ],
+    [
+     0.121579,
+     0.344709,
+     0.601766,
+     1.0,
+     0.883213,
+     0.21236,
+     0.811023,
+     0.37841,
+     0.180406,
+     0.16657,
+     0.516455,
+     0.039533,
+     0.383128
+    ],
+    [
+     0.291366,
+     0.473734,
+     0.672673,
+     0.883213,
+     1.0,
+     0.192896,
+     0.898752,
+     0.325689,
+     0.121632,
+     0.110151,
+     0.659865,
+     0.016791,
+     0.359888
+    ],
+    [
+     0.001454,
+     0.178993,
+     0.584067,
+     0.21236,
+     0.192896,
+     1.0,
+     0.034134,
+     0.083478,
+     0.265416,
+     0.382651,
+     0.136971,
+     0.772723,
+     0.438464
+    ],
+    [
+     0.396018,
+     0.422344,
+     0.610999,
+     0.811023,
+     0.898752,
+     0.034134,
+     1.0,
+     0.165472,
+     0.102818,
+     0.091811,
+     0.670026,
+     0.186829,
+     0.185405
+    ],
+    [
+     0.361336,
+     0.532677,
+     0.681317,
+     0.37841,
+     0.325689,
+     0.083478,
+     0.165472,
+     1.0,
+     0.752318,
+     0.769154,
+     0.612472,
+     0.356663,
+     0.56992
+    ],
+    [
+     0.210527,
+     0.605878,
+     0.81698,
+     0.180406,
+     0.121632,
+     0.265416,
+     0.102818,
+     0.752318,
+     1.0,
+     0.972885,
+     0.294143,
+     0.103342,
+     0.732359
+    ],
+    [
+     0.268378,
+     0.593839,
+     0.856845,
+     0.16657,
+     0.110151,
+     0.382651,
+     0.091811,
+     0.769154,
+     0.972885,
+     1.0,
+     0.271092,
+     0.241986,
+     0.768796
+    ],
+    [
+     0.217105,
+     0.225606,
+     0.599748,
+     0.516455,
+     0.659865,
+     0.136971,
+     0.670026,
+     0.612472,
+     0.294143,
+     0.271092,
+     1.0,
+     0.030309,
+     0.388369
+    ],
+    [
+     0.014509,
+     0.057973,
+     0.538243,
+     0.039533,
+     0.016791,
+     0.772723,
+     0.186829,
+     0.356663,
+     0.103342,
+     0.241986,
+     0.030309,
+     1.0,
+     0.343264
+    ],
+    [
+     0.374456,
+     0.489357,
+     0.73444,
+     0.383128,
+     0.359888,
+     0.438464,
+     0.185405,
+     0.56992,
+     0.732359,
+     0.768796,
+     0.388369,
+     0.343264,
+     1.0
+    ]
+   ],
+   "pairs": [
+    {
+     "a": "Systolic BP",
+     "b": "Diastolic BP",
+     "measure": "pearson",
+     "value": 0.972885,
+     "signed": 0.972885,
+     "spearman": 0.983932,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Quality of Sleep",
+     "b": "Stress Level",
+     "measure": "pearson",
+     "value": 0.898752,
+     "signed": -0.898752,
+     "spearman": -0.908147,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Sleep Duration",
+     "b": "Quality of Sleep",
+     "measure": "pearson",
+     "value": 0.883213,
+     "signed": 0.883213,
+     "spearman": 0.887398,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Occupation",
+     "b": "Diastolic BP",
+     "measure": "eta",
+     "value": 0.856845,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Gender",
+     "b": "Occupation",
+     "measure": "cramers_v",
+     "value": 0.841538,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Occupation",
+     "b": "Systolic BP",
+     "measure": "eta",
+     "value": 0.81698,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Sleep Duration",
+     "b": "Stress Level",
+     "measure": "pearson",
+     "value": 0.811023,
+     "signed": -0.811023,
+     "spearman": -0.810633,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Physical Activity Level",
+     "b": "Daily Steps",
+     "measure": "pearson",
+     "value": 0.772723,
+     "signed": 0.772723,
+     "spearman": 0.793976,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "BMI Category",
+     "b": "Diastolic BP",
+     "measure": "eta",
+     "value": 0.769154,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Diastolic BP",
+     "b": "Sleep Disorder",
+     "measure": "eta",
+     "value": 0.768796,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Age",
+     "b": "Occupation",
+     "measure": "eta",
+     "value": 0.760592,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "BMI Category",
+     "b": "Systolic BP",
+     "measure": "eta",
+     "value": 0.752318,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Occupation",
+     "b": "Sleep Disorder",
+     "measure": "cramers_v",
+     "value": 0.73444,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Systolic BP",
+     "b": "Sleep Disorder",
+     "measure": "eta",
+     "value": 0.732359,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Occupation",
+     "b": "BMI Category",
+     "measure": "cramers_v",
+     "value": 0.681317,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Occupation",
+     "b": "Quality of Sleep",
+     "measure": "eta",
+     "value": 0.672673,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Stress Level",
+     "b": "Heart Rate",
+     "measure": "pearson",
+     "value": 0.670026,
+     "signed": 0.670026,
+     "spearman": 0.820297,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Quality of Sleep",
+     "b": "Heart Rate",
+     "measure": "pearson",
+     "value": 0.659865,
+     "signed": -0.659865,
+     "spearman": -0.734623,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "BMI Category",
+     "b": "Heart Rate",
+     "measure": "eta",
+     "value": 0.612472,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Occupation",
+     "b": "Stress Level",
+     "measure": "eta",
+     "value": 0.610999,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Age",
+     "b": "Systolic BP",
+     "measure": "pearson",
+     "value": 0.605878,
+     "signed": 0.605878,
+     "spearman": 0.60048,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Occupation",
+     "b": "Sleep Duration",
+     "measure": "eta",
+     "value": 0.601766,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Occupation",
+     "b": "Heart Rate",
+     "measure": "eta",
+     "value": 0.599748,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Gender",
+     "b": "Age",
+     "measure": "eta",
+     "value": 0.596358,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Age",
+     "b": "Diastolic BP",
+     "measure": "pearson",
+     "value": 0.593839,
+     "signed": 0.593839,
+     "spearman": 0.559674,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Occupation",
+     "b": "Physical Activity Level",
+     "measure": "eta",
+     "value": 0.584067,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "BMI Category",
+     "b": "Sleep Disorder",
+     "measure": "cramers_v",
+     "value": 0.56992,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Occupation",
+     "b": "Daily Steps",
+     "measure": "eta",
+     "value": 0.538243,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Age",
+     "b": "BMI Category",
+     "measure": "eta",
+     "value": 0.532677,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Sleep Duration",
+     "b": "Heart Rate",
+     "measure": "pearson",
+     "value": 0.516455,
+     "signed": -0.516455,
+     "spearman": -0.60892,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    {
+     "a": "Age",
+     "b": "Sleep Disorder",
+     "measure": "eta",
+     "value": 0.489357,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Age",
+     "b": "Quality of Sleep",
+     "measure": "pearson",
+     "value": 0.473734,
+     "signed": 0.473734,
+     "spearman": 0.41781,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Physical Activity Level",
+     "b": "Sleep Disorder",
+     "measure": "eta",
+     "value": 0.438464,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Age",
+     "b": "Stress Level",
+     "measure": "pearson",
+     "value": 0.422344,
+     "signed": -0.422344,
+     "spearman": -0.425622,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Gender",
+     "b": "Stress Level",
+     "measure": "eta",
+     "value": 0.396018,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Heart Rate",
+     "b": "Sleep Disorder",
+     "measure": "eta",
+     "value": 0.388369,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Sleep Duration",
+     "b": "Sleep Disorder",
+     "measure": "eta",
+     "value": 0.383128,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Physical Activity Level",
+     "b": "Diastolic BP",
+     "measure": "pearson",
+     "value": 0.382651,
+     "signed": 0.382651,
+     "spearman": 0.346004,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Sleep Duration",
+     "b": "BMI Category",
+     "measure": "eta",
+     "value": 0.37841,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Gender",
+     "b": "Sleep Disorder",
+     "measure": "cramers_v",
+     "value": 0.374456,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Gender",
+     "b": "BMI Category",
+     "measure": "cramers_v",
+     "value": 0.361336,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Quality of Sleep",
+     "b": "Sleep Disorder",
+     "measure": "eta",
+     "value": 0.359888,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "BMI Category",
+     "b": "Daily Steps",
+     "measure": "eta",
+     "value": 0.356663,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Age",
+     "b": "Sleep Duration",
+     "measure": "pearson",
+     "value": 0.344709,
+     "signed": 0.344709,
+     "spearman": 0.312369,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Daily Steps",
+     "b": "Sleep Disorder",
+     "measure": "eta",
+     "value": 0.343264,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Quality of Sleep",
+     "b": "BMI Category",
+     "measure": "eta",
+     "value": 0.325689,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    {
+     "a": "Systolic BP",
+     "b": "Heart Rate",
+     "measure": "pearson",
+     "value": 0.294143,
+     "signed": 0.294143,
+     "spearman": 0.222609,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Gender",
+     "b": "Quality of Sleep",
+     "measure": "eta",
+     "value": 0.291366,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Diastolic BP",
+     "b": "Heart Rate",
+     "measure": "pearson",
+     "value": 0.271092,
+     "signed": 0.271092,
+     "spearman": 0.244337,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Gender",
+     "b": "Diastolic BP",
+     "measure": "eta",
+     "value": 0.268378,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Physical Activity Level",
+     "b": "Systolic BP",
+     "measure": "pearson",
+     "value": 0.265416,
+     "signed": 0.265416,
+     "spearman": 0.273292,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Diastolic BP",
+     "b": "Daily Steps",
+     "measure": "pearson",
+     "value": 0.241986,
+     "signed": 0.241986,
+     "spearman": 0.172148,
+     "p_value": 2e-06,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Age",
+     "b": "Heart Rate",
+     "measure": "pearson",
+     "value": 0.225606,
+     "signed": -0.225606,
+     "spearman": -0.254364,
+     "p_value": 1.1e-05,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Gender",
+     "b": "Heart Rate",
+     "measure": "eta",
+     "value": 0.217105,
+     "p_value": 2.3e-05,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Sleep Duration",
+     "b": "Physical Activity Level",
+     "measure": "pearson",
+     "value": 0.21236,
+     "signed": 0.21236,
+     "spearman": 0.209235,
+     "p_value": 3.5e-05,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Gender",
+     "b": "Systolic BP",
+     "measure": "eta",
+     "value": 0.210527,
+     "p_value": 4.1e-05,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Quality of Sleep",
+     "b": "Physical Activity Level",
+     "measure": "pearson",
+     "value": 0.192896,
+     "signed": 0.192896,
+     "spearman": 0.178466,
+     "p_value": 0.000175,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Stress Level",
+     "b": "Daily Steps",
+     "measure": "pearson",
+     "value": 0.186829,
+     "signed": 0.186829,
+     "spearman": 0.171744,
+     "p_value": 0.00028,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Stress Level",
+     "b": "Sleep Disorder",
+     "measure": "eta",
+     "value": 0.185405,
+     "p_value": 0.00152,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Sleep Duration",
+     "b": "Systolic BP",
+     "measure": "pearson",
+     "value": 0.180406,
+     "signed": -0.180406,
+     "spearman": -0.168545,
+     "p_value": 0.000455,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Age",
+     "b": "Physical Activity Level",
+     "measure": "pearson",
+     "value": 0.178993,
+     "signed": 0.178993,
+     "spearman": 0.13568,
+     "p_value": 0.000505,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Sleep Duration",
+     "b": "Diastolic BP",
+     "measure": "pearson",
+     "value": 0.16657,
+     "signed": -0.16657,
+     "spearman": -0.164657,
+     "p_value": 0.001224,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Stress Level",
+     "b": "BMI Category",
+     "measure": "eta",
+     "value": 0.165472,
+     "p_value": 0.005799,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Physical Activity Level",
+     "b": "Heart Rate",
+     "measure": "pearson",
+     "value": 0.136971,
+     "signed": 0.136971,
+     "spearman": 0.160942,
+     "p_value": 0.007989,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Quality of Sleep",
+     "b": "Systolic BP",
+     "measure": "pearson",
+     "value": 0.121632,
+     "signed": -0.121632,
+     "spearman": -0.122359,
+     "p_value": 0.018617,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Gender",
+     "b": "Sleep Duration",
+     "measure": "eta",
+     "value": 0.121579,
+     "p_value": 0.018669,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Quality of Sleep",
+     "b": "Diastolic BP",
+     "measure": "pearson",
+     "value": 0.110151,
+     "signed": -0.110151,
+     "spearman": -0.144573,
+     "p_value": 0.033207,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Systolic BP",
+     "b": "Daily Steps",
+     "measure": "pearson",
+     "value": 0.103342,
+     "signed": 0.103342,
+     "spearman": 0.080451,
+     "p_value": 0.045803,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Stress Level",
+     "b": "Systolic BP",
+     "measure": "pearson",
+     "value": 0.102818,
+     "signed": 0.102818,
+     "spearman": 0.084832,
+     "p_value": 0.04692,
+     "n": 374,
+     "strength": "weak"
+    },
+    {
+     "a": "Stress Level",
+     "b": "Diastolic BP",
+     "measure": "pearson",
+     "value": 0.091811,
+     "signed": 0.091811,
+     "spearman": 0.101547,
+     "p_value": 0.076172,
+     "n": 374,
+     "strength": "negligible"
+    },
+    {
+     "a": "Physical Activity Level",
+     "b": "BMI Category",
+     "measure": "eta",
+     "value": 0.083478,
+     "p_value": 0.273297,
+     "n": 374,
+     "strength": "negligible"
+    },
+    {
+     "a": "Age",
+     "b": "Daily Steps",
+     "measure": "pearson",
+     "value": 0.057973,
+     "signed": 0.057973,
+     "spearman": -0.041872,
+     "p_value": 0.263422,
+     "n": 374,
+     "strength": "negligible"
+    },
+    {
+     "a": "Sleep Duration",
+     "b": "Daily Steps",
+     "measure": "pearson",
+     "value": 0.039533,
+     "signed": -0.039533,
+     "spearman": 0.010087,
+     "p_value": 0.445904,
+     "n": 374,
+     "strength": "negligible"
+    },
+    {
+     "a": "Physical Activity Level",
+     "b": "Stress Level",
+     "measure": "pearson",
+     "value": 0.034134,
+     "signed": -0.034134,
+     "spearman": -0.017497,
+     "p_value": 0.510467,
+     "n": 374,
+     "strength": "negligible"
+    },
+    {
+     "a": "Heart Rate",
+     "b": "Daily Steps",
+     "measure": "pearson",
+     "value": 0.030309,
+     "signed": -0.030309,
+     "spearman": 0.093582,
+     "p_value": 0.55901,
+     "n": 374,
+     "strength": "negligible"
+    },
+    {
+     "a": "Quality of Sleep",
+     "b": "Daily Steps",
+     "measure": "pearson",
+     "value": 0.016791,
+     "signed": 0.016791,
+     "spearman": 0.022779,
+     "p_value": 0.746191,
+     "n": 374,
+     "strength": "negligible"
+    },
+    {
+     "a": "Gender",
+     "b": "Daily Steps",
+     "measure": "eta",
+     "value": 0.014509,
+     "p_value": 0.779728,
+     "n": 374,
+     "strength": "negligible"
+    },
+    {
+     "a": "Gender",
+     "b": "Physical Activity Level",
+     "measure": "eta",
+     "value": 0.001454,
+     "p_value": 0.977635,
+     "n": 374,
+     "strength": "negligible"
+    }
+   ],
+   "truncated": false
+  },
+  "skipped_columns": {
+   "Person ID": "identifier"
+  },
+  "sampled": false,
+  "notes": [],
+  "caveats": [
+   "65% of rows repeat another row. Relationships are real for this file, but p-values assume independent rows, so they overstate how certain the findings are."
+  ],
+  "insights": [
+   {
+    "id": "target-drivers-sleep-disorder-diastolic-bp-occupation-systolic-bp",
+    "kind": "target_drivers",
+    "score": 0.95,
+    "columns": [
+     "Sleep Disorder",
+     "Diastolic BP",
+     "Occupation",
+     "Systolic BP"
+    ],
+    "title": {
+     "learn": "Diastolic BP, Occupation and Systolic BP are most closely linked to Sleep Disorder",
+     "analyst": "Diastolic BP, Occupation and Systolic BP are most closely linked to Sleep Disorder",
+     "business": "Diastolic BP, Occupation and Systolic BP are most closely linked to Sleep Disorder"
+    },
+    "body": {
+     "business": "These are the fields that differ most between Sleep Disorder groups \u2014 the best place to start looking.",
+     "learn": "We measured how strongly every column relates to Sleep Disorder on a 0\u20131 scale (correlation for numbers, Cram\u00e9r's V for categories, \u03b7 for number-vs-category). Diastolic BP, Occupation and Systolic BP are the strongest. Strong links make good candidates for predicting Sleep Disorder, but they don't prove cause and effect.",
+     "analyst": "Ranked association with target: Diastolic BP eta=0.77; Occupation cramers_v=0.73; Systolic BP eta=0.73."
+    },
+    "stat": null,
+    "chart": {
+     "type": "strength_bars",
+     "target": "Sleep Disorder",
+     "bars": [
+      {
+       "column": "Diastolic BP",
+       "value": 0.768796,
+       "measure": "eta",
+       "strength": "strong"
+      },
+      {
+       "column": "Occupation",
+       "value": 0.73444,
+       "measure": "cramers_v",
+       "strength": "strong"
+      },
+      {
+       "column": "Systolic BP",
+       "value": 0.732359,
+       "measure": "eta",
+       "strength": "strong"
+      },
+      {
+       "column": "BMI Category",
+       "value": 0.56992,
+       "measure": "cramers_v",
+       "strength": "strong"
+      },
+      {
+       "column": "Age",
+       "value": 0.489357,
+       "measure": "eta",
+       "strength": "moderate"
+      },
+      {
+       "column": "Physical Activity Level",
+       "value": 0.438464,
+       "measure": "eta",
+       "strength": "moderate"
+      },
+      {
+       "column": "Heart Rate",
+       "value": 0.388369,
+       "measure": "eta",
+       "strength": "moderate"
+      },
+      {
+       "column": "Sleep Duration",
+       "value": 0.383128,
+       "measure": "eta",
+       "strength": "moderate"
+      },
+      {
+       "column": "Gender",
+       "value": 0.374456,
+       "measure": "cramers_v",
+       "strength": "moderate"
+      },
+      {
+       "column": "Quality of Sleep",
+       "value": 0.359888,
+       "measure": "eta",
+       "strength": "moderate"
+      }
+     ]
+    }
+   },
+   {
+    "id": "target-driver-diastolic-bp-sleep-disorder",
+    "kind": "target_driver",
+    "score": 0.831,
+    "columns": [
+     "Diastolic BP",
+     "Sleep Disorder"
+    ],
+    "title": {
+     "learn": "Diastolic BP differs by Sleep Disorder: 92.72 for 'Sleep Apnea' vs 81 for 'None'",
+     "analyst": "Diastolic BP differs by Sleep Disorder: 92.72 for 'Sleep Apnea' vs 81 for 'None'",
+     "business": "Diastolic BP differs by Sleep Disorder: 92.72 for 'Sleep Apnea' vs 81 for 'None'"
+    },
+    "body": {
+     "business": "On average, 'Sleep Apnea' records have a Diastolic BP of 92.72, while 'None' records have 81.",
+     "learn": "Average Diastolic BP ranges from 81 ('None') to 92.72 ('Sleep Apnea'). The correlation ratio \u03b7 = 0.77 is strong: about 59% of the variation in Diastolic BP lines up with which Sleep Disorder group a row belongs to.",
+     "analyst": "\u03b7 = 0.77 (\u03b7\u00b2 = 0.59), one-way ANOVA p < 0.001, n = 374. Means: Sleep Apnea 92.72; Insomnia 86.86; None 81."
+    },
+    "stat": {
+     "measure": "eta",
+     "value": 0.768796,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "group_stats",
+     "value_column": "Diastolic BP",
+     "group_column": "Sleep Disorder",
+     "overall_mean": 84.649733,
+     "groups": [
+      {
+       "group": "Sleep Apnea",
+       "n": 78,
+       "mean": 92.717949,
+       "median": 95.0,
+       "q1": 95.0,
+       "q3": 95.0,
+       "min": 75.0,
+       "max": 95.0
+      },
+      {
+       "group": "Insomnia",
+       "n": 77,
+       "mean": 86.857143,
+       "median": 85.0,
+       "q1": 85.0,
+       "q3": 90.0,
+       "min": 75.0,
+       "max": 95.0
+      },
+      {
+       "group": "None",
+       "n": 219,
+       "mean": 81.0,
+       "median": 80.0,
+       "q1": 80.0,
+       "q3": 85.0,
+       "min": 75.0,
+       "max": 95.0
+      }
+     ]
+    }
+   },
+   {
+    "id": "target-driver-occupation-sleep-disorder",
+    "kind": "target_driver",
+    "score": 0.82,
+    "columns": [
+     "Occupation",
+     "Sleep Disorder"
+    ],
+    "title": {
+     "learn": "Sleep Disorder 'Insomnia' is far more common when Occupation is 'Salesperson'",
+     "analyst": "Sleep Disorder 'Insomnia' is far more common when Occupation is 'Salesperson'",
+     "business": "Sleep Disorder 'Insomnia' is far more common when Occupation is 'Salesperson'"
+    },
+    "body": {
+     "business": "Among records where Occupation is 'Salesperson', 91% have Sleep Disorder 'Insomnia' \u2014 versus 21% overall.",
+     "learn": "Among records where Occupation is 'Salesperson', 91% have Sleep Disorder 'Insomnia' \u2014 versus 21% overall. Cram\u00e9r's V = 0.73 measures how strongly two category columns are linked (0 = unrelated, 1 = one fully determines the other); this is strong.",
+     "analyst": "Cram\u00e9r's V = 0.73, \u03c7\u00b2 p < 0.001, n = 374. P(Sleep Disorder='Insomnia' | Occupation='Salesperson') = 0.91 vs base 0.21 (lift 4.4\u00d7, 32 rows)."
+    },
+    "stat": {
+     "measure": "cramers_v",
+     "value": 0.73444,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "stacked_share",
+     "row_column": "Occupation",
+     "series_column": "Sleep Disorder",
+     "series": [
+      "None",
+      "Sleep Apnea",
+      "Insomnia"
+     ],
+     "overall": [
+      0.585561,
+      0.208556,
+      0.205882
+     ],
+     "rows": [
+      {
+       "row": "Nurse",
+       "n": 73,
+       "shares": [
+        0.123288,
+        0.835616,
+        0.041096
+       ]
+      },
+      {
+       "row": "Doctor",
+       "n": 71,
+       "shares": [
+        0.901408,
+        0.056338,
+        0.042254
+       ]
+      },
+      {
+       "row": "Engineer",
+       "n": 63,
+       "shares": [
+        0.904762,
+        0.015873,
+        0.079365
+       ]
+      },
+      {
+       "row": "Lawyer",
+       "n": 47,
+       "shares": [
+        0.893617,
+        0.06383,
+        0.042553
+       ]
+      },
+      {
+       "row": "Teacher",
+       "n": 40,
+       "shares": [
+        0.225,
+        0.1,
+        0.675
+       ]
+      },
+      {
+       "row": "Accountant",
+       "n": 37,
+       "shares": [
+        0.810811,
+        0.0,
+        0.189189
+       ]
+      },
+      {
+       "row": "Salesperson",
+       "n": 32,
+       "shares": [
+        0.0625,
+        0.03125,
+        0.90625
+       ]
+      },
+      {
+       "row": "Scientist",
+       "n": 4,
+       "shares": [
+        0.5,
+        0.5,
+        0.0
+       ]
+      },
+      {
+       "row": "Software Engineer",
+       "n": 4,
+       "shares": [
+        0.75,
+        0.0,
+        0.25
+       ]
+      },
+      {
+       "row": "Sales Representative",
+       "n": 2,
+       "shares": [
+        0.0,
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "row": "Manager",
+       "n": 1,
+       "shares": [
+        1.0,
+        0.0,
+        0.0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "target-driver-systolic-bp-sleep-disorder",
+    "kind": "target_driver",
+    "score": 0.82,
+    "columns": [
+     "Systolic BP",
+     "Sleep Disorder"
+    ],
+    "title": {
+     "learn": "Systolic BP differs by Sleep Disorder: 137.8 for 'Sleep Apnea' vs 124 for 'None'",
+     "analyst": "Systolic BP differs by Sleep Disorder: 137.8 for 'Sleep Apnea' vs 124 for 'None'",
+     "business": "Systolic BP differs by Sleep Disorder: 137.8 for 'Sleep Apnea' vs 124 for 'None'"
+    },
+    "body": {
+     "business": "On average, 'Sleep Apnea' records have a Systolic BP of 137.8, while 'None' records have 124.",
+     "learn": "Average Systolic BP ranges from 124 ('None') to 137.8 ('Sleep Apnea'). The correlation ratio \u03b7 = 0.73 is strong: about 54% of the variation in Systolic BP lines up with which Sleep Disorder group a row belongs to.",
+     "analyst": "\u03b7 = 0.73 (\u03b7\u00b2 = 0.54), one-way ANOVA p < 0.001, n = 374. Means: Sleep Apnea 137.8; Insomnia 132; None 124."
+    },
+    "stat": {
+     "measure": "eta",
+     "value": 0.732359,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "group_stats",
+     "value_column": "Systolic BP",
+     "group_column": "Sleep Disorder",
+     "overall_mean": 128.553476,
+     "groups": [
+      {
+       "group": "Sleep Apnea",
+       "n": 78,
+       "mean": 137.769231,
+       "median": 140.0,
+       "q1": 140.0,
+       "q3": 140.0,
+       "min": 115.0,
+       "max": 140.0
+      },
+      {
+       "group": "Insomnia",
+       "n": 77,
+       "mean": 132.038961,
+       "median": 130.0,
+       "q1": 130.0,
+       "q3": 135.0,
+       "min": 115.0,
+       "max": 142.0
+      },
+      {
+       "group": "None",
+       "n": 219,
+       "mean": 124.045662,
+       "median": 125.0,
+       "q1": 120.0,
+       "q3": 130.0,
+       "min": 115.0,
+       "max": 140.0
+      }
+     ]
+    }
+   },
+   {
+    "id": "target-driver-bmi-category-sleep-disorder",
+    "kind": "target_driver",
+    "score": 0.771,
+    "columns": [
+     "BMI Category",
+     "Sleep Disorder"
+    ],
+    "title": {
+     "learn": "Sleep Disorder 'None' is far more common when BMI Category is 'Normal'",
+     "analyst": "Sleep Disorder 'None' is far more common when BMI Category is 'Normal'",
+     "business": "Sleep Disorder 'None' is far more common when BMI Category is 'Normal'"
+    },
+    "body": {
+     "business": "Among records where BMI Category is 'Normal', 93% have Sleep Disorder 'None' \u2014 versus 59% overall.",
+     "learn": "Among records where BMI Category is 'Normal', 93% have Sleep Disorder 'None' \u2014 versus 59% overall. Cram\u00e9r's V = 0.57 measures how strongly two category columns are linked (0 = unrelated, 1 = one fully determines the other); this is strong.",
+     "analyst": "Cram\u00e9r's V = 0.57, \u03c7\u00b2 p < 0.001, n = 374. P(Sleep Disorder='None' | BMI Category='Normal') = 0.93 vs base 0.59 (lift 1.6\u00d7, 216 rows)."
+    },
+    "stat": {
+     "measure": "cramers_v",
+     "value": 0.56992,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "stacked_share",
+     "row_column": "BMI Category",
+     "series_column": "Sleep Disorder",
+     "series": [
+      "None",
+      "Sleep Apnea",
+      "Insomnia"
+     ],
+     "overall": [
+      0.585561,
+      0.208556,
+      0.205882
+     ],
+     "rows": [
+      {
+       "row": "Normal",
+       "n": 216,
+       "shares": [
+        0.925926,
+        0.032407,
+        0.041667
+       ]
+      },
+      {
+       "row": "Overweight",
+       "n": 148,
+       "shares": [
+        0.128378,
+        0.439189,
+        0.432432
+       ]
+      },
+      {
+       "row": "Obese",
+       "n": 10,
+       "shares": [
+        0.0,
+        0.6,
+        0.4
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "target-driver-age-sleep-disorder",
+    "kind": "target_driver",
+    "score": 0.747,
+    "columns": [
+     "Age",
+     "Sleep Disorder"
+    ],
+    "title": {
+     "learn": "Age differs by Sleep Disorder: 49.71 for 'Sleep Apnea' vs 39.04 for 'None'",
+     "analyst": "Age differs by Sleep Disorder: 49.71 for 'Sleep Apnea' vs 39.04 for 'None'",
+     "business": "Age differs by Sleep Disorder: 49.71 for 'Sleep Apnea' vs 39.04 for 'None'"
+    },
+    "body": {
+     "business": "On average, 'Sleep Apnea' records have an Age of 49.71, while 'None' records have 39.04.",
+     "learn": "Average Age ranges from 39.04 ('None') to 49.71 ('Sleep Apnea'). The correlation ratio \u03b7 = 0.49 is moderate: about 24% of the variation in Age lines up with which Sleep Disorder group a row belongs to.",
+     "analyst": "\u03b7 = 0.49 (\u03b7\u00b2 = 0.24), one-way ANOVA p < 0.001, n = 374. Means: Sleep Apnea 49.71; Insomnia 43.52; None 39.04."
+    },
+    "stat": {
+     "measure": "eta",
+     "value": 0.489357,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "moderate"
+    },
+    "chart": {
+     "type": "group_stats",
+     "value_column": "Age",
+     "group_column": "Sleep Disorder",
+     "overall_mean": 42.184492,
+     "groups": [
+      {
+       "group": "Sleep Apnea",
+       "n": 78,
+       "mean": 49.705128,
+       "median": 50.0,
+       "q1": 49.0,
+       "q3": 57.75,
+       "min": 28.0,
+       "max": 59.0
+      },
+      {
+       "group": "Insomnia",
+       "n": 77,
+       "mean": 43.519481,
+       "median": 44.0,
+       "q1": 43.0,
+       "q3": 45.0,
+       "min": 28.0,
+       "max": 53.0
+      },
+      {
+       "group": "None",
+       "n": 219,
+       "mean": 39.03653,
+       "median": 38.0,
+       "q1": 32.0,
+       "q3": 43.0,
+       "min": 27.0,
+       "max": 59.0
+      }
+     ]
+    }
+   },
+   {
+    "id": "redundant-systolic-bp-diastolic-bp",
+    "kind": "redundant",
+    "score": 0.7,
+    "columns": [
+     "Systolic BP",
+     "Diastolic BP"
+    ],
+    "title": {
+     "learn": "Systolic BP and Diastolic BP carry almost the same information",
+     "analyst": "Systolic BP and Diastolic BP carry almost the same information",
+     "business": "Systolic BP and Diastolic BP carry almost the same information"
+    },
+    "body": {
+     "business": "Systolic BP and Diastolic BP move almost in lockstep, so looking at one tells you most of what the other would.",
+     "learn": "The two columns are extremely closely related (strength 0.97 out of 1). For machine learning this is called multicollinearity: near-duplicate inputs can make some models unstable and hard to interpret, so it's common to keep just one.",
+     "analyst": "pearson = 0.97, p < 0.001. Consider dropping one before linear modelling."
+    },
+    "stat": {
+     "measure": "pearson",
+     "value": 0.972885,
+     "signed": 0.972885,
+     "spearman": 0.983932,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "binned_line",
+     "x_column": "Systolic BP",
+     "y_column": "Diastolic BP",
+     "overall_y": 84.649733,
+     "points": [
+      {
+       "x": 115.333333,
+       "x_min": 114.999,
+       "x_max": 118.0,
+       "y": 75.230769,
+       "n": 39
+      },
+      {
+       "x": 119.957447,
+       "x_min": 118.0,
+       "x_max": 120.0,
+       "y": 79.87234,
+       "n": 47
+      },
+      {
+       "x": 124.901408,
+       "x_min": 120.0,
+       "x_max": 125.0,
+       "y": 80.098592,
+       "n": 71
+      },
+      {
+       "x": 129.818182,
+       "x_min": 125.0,
+       "x_max": 130.0,
+       "y": 84.945455,
+       "n": 110
+      },
+      {
+       "x": 134.5,
+       "x_min": 130.0,
+       "x_max": 135.0,
+       "y": 89.382353,
+       "n": 34
+      },
+      {
+       "x": 139.971831,
+       "x_min": 135.0,
+       "x_max": 140.0,
+       "y": 94.605634,
+       "n": 71
+      },
+      {
+       "x": 142.0,
+       "x_min": 140.0,
+       "x_max": 142.0,
+       "y": 92.0,
+       "n": 2
+      }
+     ]
+    }
+   },
+   {
+    "id": "correlation-quality-of-sleep-stress-level",
+    "kind": "correlation",
+    "score": 0.66,
+    "columns": [
+     "Quality of Sleep",
+     "Stress Level"
+    ],
+    "title": {
+     "learn": "Higher Quality of Sleep goes with lower Stress Level",
+     "analyst": "Higher Quality of Sleep goes with lower Stress Level",
+     "business": "Higher Quality of Sleep goes with lower Stress Level"
+    },
+    "body": {
+     "business": "Records with higher Quality of Sleep tend to have lower Stress Level. Where Quality of Sleep is lowest (around 4) the average Stress Level is 8; where it is highest (around 9) it is 3.03.",
+     "learn": "Quality of Sleep and Stress Level have a strong negative correlation (r = -0.90): when one rises, the other tends to fall. Where Quality of Sleep is lowest (around 4) the average Stress Level is 8; where it is highest (around 9) it is 3.03. Correlation shows that two things move together \u2014 not that one causes the other.",
+     "analyst": "Pearson r = -0.90, Spearman \u03c1 = -0.91, p < 0.001, n = 374."
+    },
+    "stat": {
+     "measure": "pearson",
+     "value": 0.898752,
+     "signed": -0.898752,
+     "spearman": -0.908147,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "binned_line",
+     "x_column": "Quality of Sleep",
+     "y_column": "Stress Level",
+     "overall_y": 5.385027,
+     "points": [
+      {
+       "x": 4.0,
+       "x_min": 4.0,
+       "x_max": 4.0,
+       "y": 8.0,
+       "n": 5
+      },
+      {
+       "x": 5.0,
+       "x_min": 5.0,
+       "x_max": 5.0,
+       "y": 7.0,
+       "n": 7
+      },
+      {
+       "x": 6.0,
+       "x_min": 6.0,
+       "x_max": 6.0,
+       "y": 7.580952,
+       "n": 105
+      },
+      {
+       "x": 7.0,
+       "x_min": 7.0,
+       "x_max": 7.0,
+       "y": 5.350649,
+       "n": 77
+      },
+      {
+       "x": 8.0,
+       "x_min": 8.0,
+       "x_max": 8.0,
+       "y": 4.605505,
+       "n": 109
+      },
+      {
+       "x": 9.0,
+       "x_min": 9.0,
+       "x_max": 9.0,
+       "y": 3.028169,
+       "n": 71
+      }
+     ]
+    }
+   },
+   {
+    "id": "correlation-sleep-duration-quality-of-sleep",
+    "kind": "correlation",
+    "score": 0.653,
+    "columns": [
+     "Sleep Duration",
+     "Quality of Sleep"
+    ],
+    "title": {
+     "learn": "Higher Sleep Duration goes with higher Quality of Sleep",
+     "analyst": "Higher Sleep Duration goes with higher Quality of Sleep",
+     "business": "Higher Sleep Duration goes with higher Quality of Sleep"
+    },
+    "body": {
+     "business": "Records with higher Sleep Duration tend to have higher Quality of Sleep. Where Sleep Duration is lowest (around 6.03) the average Quality of Sleep is 5.84; where it is highest (around 8.43) it is 9.",
+     "learn": "Sleep Duration and Quality of Sleep have a strong positive correlation (r = 0.88): when one rises, the other tends to rise. Where Sleep Duration is lowest (around 6.03) the average Quality of Sleep is 5.84; where it is highest (around 8.43) it is 9. Correlation shows that two things move together \u2014 not that one causes the other.",
+     "analyst": "Pearson r = 0.88, Spearman \u03c1 = 0.89, p < 0.001, n = 374."
+    },
+    "stat": {
+     "measure": "pearson",
+     "value": 0.883213,
+     "signed": 0.883213,
+     "spearman": 0.887398,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "binned_line",
+     "x_column": "Sleep Duration",
+     "y_column": "Quality of Sleep",
+     "overall_y": 7.312834,
+     "points": [
+      {
+       "x": 6.027419,
+       "x_min": 5.799,
+       "x_max": 6.1,
+       "y": 5.83871,
+       "n": 62
+      },
+      {
+       "x": 6.252,
+       "x_min": 6.1,
+       "x_max": 6.3,
+       "y": 6.0,
+       "n": 25
+      },
+      {
+       "x": 6.474286,
+       "x_min": 6.3,
+       "x_max": 6.5,
+       "y": 6.142857,
+       "n": 35
+      },
+      {
+       "x": 6.65,
+       "x_min": 6.5,
+       "x_max": 6.8,
+       "y": 6.8,
+       "n": 30
+      },
+      {
+       "x": 7.151724,
+       "x_min": 6.8,
+       "x_max": 7.2,
+       "y": 7.87931,
+       "n": 58
+      },
+      {
+       "x": 7.3,
+       "x_min": 7.2,
+       "x_max": 7.38,
+       "y": 7.857143,
+       "n": 14
+      },
+      {
+       "x": 7.620455,
+       "x_min": 7.38,
+       "x_max": 7.7,
+       "y": 7.522727,
+       "n": 44
+      },
+      {
+       "x": 7.82,
+       "x_min": 7.7,
+       "x_max": 7.9,
+       "y": 7.628571,
+       "n": 35
+      },
+      {
+       "x": 8.094872,
+       "x_min": 7.9,
+       "x_max": 8.2,
+       "y": 9.0,
+       "n": 39
+      },
+      {
+       "x": 8.425,
+       "x_min": 8.2,
+       "x_max": 8.5,
+       "y": 9.0,
+       "n": 32
+      }
+     ]
+    }
+   },
+   {
+    "id": "group-difference-occupation-diastolic-bp",
+    "kind": "group_difference",
+    "score": 0.643,
+    "columns": [
+     "Occupation",
+     "Diastolic BP"
+    ],
+    "title": {
+     "learn": "Diastolic BP differs by Occupation: 93.73 for 'Nurse' vs 76.92 for 'Accountant'",
+     "analyst": "Diastolic BP differs by Occupation: 93.73 for 'Nurse' vs 76.92 for 'Accountant'",
+     "business": "Diastolic BP differs by Occupation: 93.73 for 'Nurse' vs 76.92 for 'Accountant'"
+    },
+    "body": {
+     "business": "On average, 'Nurse' records have a Diastolic BP of 93.73, while 'Accountant' records have 76.92.",
+     "learn": "Average Diastolic BP ranges from 76.92 ('Accountant') to 93.73 ('Nurse'). The correlation ratio \u03b7 = 0.86 is strong: about 73% of the variation in Diastolic BP lines up with which Occupation group a row belongs to.",
+     "analyst": "\u03b7 = 0.86 (\u03b7\u00b2 = 0.73), one-way ANOVA p < 0.001, n = 374. Means: Nurse 93.73; Teacher 86.9; Lawyer 85; Salesperson 85; Engineer 81.38."
+    },
+    "stat": {
+     "measure": "eta",
+     "value": 0.856845,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "group_stats",
+     "value_column": "Diastolic BP",
+     "group_column": "Occupation",
+     "overall_mean": 84.649733,
+     "groups": [
+      {
+       "group": "Nurse",
+       "n": 73,
+       "mean": 93.726027,
+       "median": 95.0,
+       "q1": 95.0,
+       "q3": 95.0,
+       "min": 76.0,
+       "max": 95.0
+      },
+      {
+       "group": "Sales Representative",
+       "n": 2,
+       "mean": 90.0,
+       "median": 90.0,
+       "q1": 90.0,
+       "q3": 90.0,
+       "min": 90.0,
+       "max": 90.0
+      },
+      {
+       "group": "Teacher",
+       "n": 40,
+       "mean": 86.9,
+       "median": 90.0,
+       "q1": 84.75,
+       "q3": 90.0,
+       "min": 75.0,
+       "max": 90.0
+      },
+      {
+       "group": "Scientist",
+       "n": 4,
+       "mean": 85.5,
+       "median": 85.5,
+       "q1": 85.0,
+       "q3": 86.0,
+       "min": 85.0,
+       "max": 86.0
+      },
+      {
+       "group": "Lawyer",
+       "n": 47,
+       "mean": 85.0,
+       "median": 85.0,
+       "q1": 85.0,
+       "q3": 85.0,
+       "min": 82.0,
+       "max": 88.0
+      },
+      {
+       "group": "Salesperson",
+       "n": 32,
+       "mean": 85.0,
+       "median": 85.0,
+       "q1": 85.0,
+       "q3": 85.0,
+       "min": 85.0,
+       "max": 85.0
+      },
+      {
+       "group": "Software Engineer",
+       "n": 4,
+       "mean": 83.25,
+       "median": 81.5,
+       "q1": 80.0,
+       "q3": 84.75,
+       "min": 80.0,
+       "max": 90.0
+      },
+      {
+       "group": "Manager",
+       "n": 1,
+       "mean": 82.0,
+       "median": 82.0,
+       "q1": 82.0,
+       "q3": 82.0,
+       "min": 82.0,
+       "max": 82.0
+      },
+      {
+       "group": "Engineer",
+       "n": 63,
+       "mean": 81.380952,
+       "median": 80.0,
+       "q1": 80.0,
+       "q3": 85.0,
+       "min": 76.0,
+       "max": 87.0
+      },
+      {
+       "group": "Doctor",
+       "n": 71,
+       "mean": 80.507042,
+       "median": 80.0,
+       "q1": 80.0,
+       "q3": 80.0,
+       "min": 75.0,
+       "max": 92.0
+      },
+      {
+       "group": "Accountant",
+       "n": 37,
+       "mean": 76.918919,
+       "median": 75.0,
+       "q1": 75.0,
+       "q3": 77.0,
+       "min": 75.0,
+       "max": 85.0
+      }
+     ]
+    }
+   },
+   {
+    "id": "category-link-occupation-gender",
+    "kind": "category_link",
+    "score": 0.637,
+    "columns": [
+     "Occupation",
+     "Gender"
+    ],
+    "title": {
+     "learn": "Gender 'Female' is far more common when Occupation is 'Nurse'",
+     "analyst": "Gender 'Female' is far more common when Occupation is 'Nurse'",
+     "business": "Gender 'Female' is far more common when Occupation is 'Nurse'"
+    },
+    "body": {
+     "business": "Among records where Occupation is 'Nurse', 100% have Gender 'Female' \u2014 versus 49% overall.",
+     "learn": "Among records where Occupation is 'Nurse', 100% have Gender 'Female' \u2014 versus 49% overall. Cram\u00e9r's V = 0.84 measures how strongly two category columns are linked (0 = unrelated, 1 = one fully determines the other); this is strong.",
+     "analyst": "Cram\u00e9r's V = 0.84, \u03c7\u00b2 p < 0.001, n = 374. P(Gender='Female' | Occupation='Nurse') = 1.00 vs base 0.49 (lift 2.0\u00d7, 73 rows)."
+    },
+    "stat": {
+     "measure": "cramers_v",
+     "value": 0.841538,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "stacked_share",
+     "row_column": "Occupation",
+     "series_column": "Gender",
+     "series": [
+      "Male",
+      "Female"
+     ],
+     "overall": [
+      0.505348,
+      0.494652
+     ],
+     "rows": [
+      {
+       "row": "Nurse",
+       "n": 73,
+       "shares": [
+        0.0,
+        1.0
+       ]
+      },
+      {
+       "row": "Doctor",
+       "n": 71,
+       "shares": [
+        0.971831,
+        0.028169
+       ]
+      },
+      {
+       "row": "Engineer",
+       "n": 63,
+       "shares": [
+        0.492063,
+        0.507937
+       ]
+      },
+      {
+       "row": "Lawyer",
+       "n": 47,
+       "shares": [
+        0.957447,
+        0.042553
+       ]
+      },
+      {
+       "row": "Teacher",
+       "n": 40,
+       "shares": [
+        0.125,
+        0.875
+       ]
+      },
+      {
+       "row": "Accountant",
+       "n": 37,
+       "shares": [
+        0.027027,
+        0.972973
+       ]
+      },
+      {
+       "row": "Salesperson",
+       "n": 32,
+       "shares": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "row": "Scientist",
+       "n": 4,
+       "shares": [
+        0.0,
+        1.0
+       ]
+      },
+      {
+       "row": "Software Engineer",
+       "n": 4,
+       "shares": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "row": "Sales Representative",
+       "n": 2,
+       "shares": [
+        1.0,
+        0.0
+       ]
+      },
+      {
+       "row": "Manager",
+       "n": 1,
+       "shares": [
+        0.0,
+        1.0
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "correlation-sleep-duration-stress-level",
+    "kind": "correlation",
+    "score": 0.624,
+    "columns": [
+     "Sleep Duration",
+     "Stress Level"
+    ],
+    "title": {
+     "learn": "Higher Sleep Duration goes with lower Stress Level",
+     "analyst": "Higher Sleep Duration goes with lower Stress Level",
+     "business": "Higher Sleep Duration goes with lower Stress Level"
+    },
+    "body": {
+     "business": "Records with higher Sleep Duration tend to have lower Stress Level. Where Sleep Duration is lowest (around 6.03) the average Stress Level is 7.94; where it is highest (around 8.43) it is 3.",
+     "learn": "Sleep Duration and Stress Level have a strong negative correlation (r = -0.81): when one rises, the other tends to fall. Where Sleep Duration is lowest (around 6.03) the average Stress Level is 7.94; where it is highest (around 8.43) it is 3. Correlation shows that two things move together \u2014 not that one causes the other.",
+     "analyst": "Pearson r = -0.81, Spearman \u03c1 = -0.81, p < 0.001, n = 374."
+    },
+    "stat": {
+     "measure": "pearson",
+     "value": 0.811023,
+     "signed": -0.811023,
+     "spearman": -0.810633,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "binned_line",
+     "x_column": "Sleep Duration",
+     "y_column": "Stress Level",
+     "overall_y": 5.385027,
+     "points": [
+      {
+       "x": 6.027419,
+       "x_min": 5.799,
+       "x_max": 6.1,
+       "y": 7.935484,
+       "n": 62
+      },
+      {
+       "x": 6.252,
+       "x_min": 6.1,
+       "x_max": 6.3,
+       "y": 7.32,
+       "n": 25
+      },
+      {
+       "x": 6.474286,
+       "x_min": 6.3,
+       "x_max": 6.5,
+       "y": 6.314286,
+       "n": 35
+      },
+      {
+       "x": 6.65,
+       "x_min": 6.5,
+       "x_max": 6.8,
+       "y": 5.1,
+       "n": 30
+      },
+      {
+       "x": 7.151724,
+       "x_min": 6.8,
+       "x_max": 7.2,
+       "y": 4.568966,
+       "n": 58
+      },
+      {
+       "x": 7.3,
+       "x_min": 7.2,
+       "x_max": 7.38,
+       "y": 4.785714,
+       "n": 14
+      },
+      {
+       "x": 7.620455,
+       "x_min": 7.38,
+       "x_max": 7.7,
+       "y": 5.295455,
+       "n": 44
+      },
+      {
+       "x": 7.82,
+       "x_min": 7.7,
+       "x_max": 7.9,
+       "y": 5.285714,
+       "n": 35
+      },
+      {
+       "x": 8.094872,
+       "x_min": 7.9,
+       "x_max": 8.2,
+       "y": 3.051282,
+       "n": 39
+      },
+      {
+       "x": 8.425,
+       "x_min": 8.2,
+       "x_max": 8.5,
+       "y": 3.0,
+       "n": 32
+      }
+     ]
+    }
+   },
+   {
+    "id": "correlation-physical-activity-level-daily-steps",
+    "kind": "correlation",
+    "score": 0.609,
+    "columns": [
+     "Physical Activity Level",
+     "Daily Steps"
+    ],
+    "title": {
+     "learn": "Higher Physical Activity Level goes with higher Daily Steps",
+     "analyst": "Higher Physical Activity Level goes with higher Daily Steps",
+     "business": "Higher Physical Activity Level goes with higher Daily Steps"
+    },
+    "body": {
+     "business": "Records with higher Physical Activity Level tend to have higher Daily Steps. Where Physical Activity Level is lowest (around 31.05) the average Daily Steps is 5,111; where it is highest (around 89.58) it is 8,823.",
+     "learn": "Physical Activity Level and Daily Steps have a strong positive correlation (r = 0.77): when one rises, the other tends to rise. Where Physical Activity Level is lowest (around 31.05) the average Daily Steps is 5,111; where it is highest (around 89.58) it is 8,823. Correlation shows that two things move together \u2014 not that one causes the other.",
+     "analyst": "Pearson r = 0.77, Spearman \u03c1 = 0.79, p < 0.001, n = 374."
+    },
+    "stat": {
+     "measure": "pearson",
+     "value": 0.772723,
+     "signed": 0.772723,
+     "spearman": 0.793976,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "binned_line",
+     "x_column": "Physical Activity Level",
+     "y_column": "Daily Steps",
+     "overall_y": 6816.84492,
+     "points": [
+      {
+       "x": 31.05,
+       "x_min": 29.999,
+       "x_max": 40.0,
+       "y": 5111.25,
+       "n": 80
+      },
+      {
+       "x": 44.914286,
+       "x_min": 40.0,
+       "x_max": 45.0,
+       "y": 5962.857143,
+       "n": 70
+      },
+      {
+       "x": 58.975309,
+       "x_min": 45.4,
+       "x_max": 60.0,
+       "y": 7074.074074,
+       "n": 81
+      },
+      {
+       "x": 74.513889,
+       "x_min": 60.0,
+       "x_max": 75.0,
+       "y": 7275.0,
+       "n": 72
+      },
+      {
+       "x": 89.577465,
+       "x_min": 75.0,
+       "x_max": 90.0,
+       "y": 8822.535211,
+       "n": 71
+      }
+     ]
+    }
+   },
+   {
+    "id": "group-difference-bmi-category-systolic-bp",
+    "kind": "group_difference",
+    "score": 0.601,
+    "columns": [
+     "BMI Category",
+     "Systolic BP"
+    ],
+    "title": {
+     "learn": "Systolic BP differs by BMI Category: 139.2 for 'Obese' vs 123.6 for 'Normal'",
+     "analyst": "Systolic BP differs by BMI Category: 139.2 for 'Obese' vs 123.6 for 'Normal'",
+     "business": "Systolic BP differs by BMI Category: 139.2 for 'Obese' vs 123.6 for 'Normal'"
+    },
+    "body": {
+     "business": "On average, 'Obese' records have a Systolic BP of 139.2, while 'Normal' records have 123.6.",
+     "learn": "Average Systolic BP ranges from 123.6 ('Normal') to 139.2 ('Obese'). The correlation ratio \u03b7 = 0.75 is strong: about 57% of the variation in Systolic BP lines up with which BMI Category group a row belongs to.",
+     "analyst": "\u03b7 = 0.75 (\u03b7\u00b2 = 0.57), one-way ANOVA p < 0.001, n = 374. Means: Obese 139.2; Overweight 135.1; Normal 123.6."
+    },
+    "stat": {
+     "measure": "eta",
+     "value": 0.752318,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "group_stats",
+     "value_column": "Systolic BP",
+     "group_column": "BMI Category",
+     "overall_mean": 128.553476,
+     "groups": [
+      {
+       "group": "Obese",
+       "n": 10,
+       "mean": 139.2,
+       "median": 140.0,
+       "q1": 139.0,
+       "q3": 140.0,
+       "min": 135.0,
+       "max": 142.0
+      },
+      {
+       "group": "Overweight",
+       "n": 148,
+       "mean": 135.054054,
+       "median": 135.0,
+       "q1": 130.0,
+       "q3": 140.0,
+       "min": 122.0,
+       "max": 140.0
+      },
+      {
+       "group": "Normal",
+       "n": 216,
+       "mean": 123.606481,
+       "median": 125.0,
+       "q1": 120.0,
+       "q3": 130.0,
+       "min": 115.0,
+       "max": 132.0
+      }
+     ]
+    }
+   },
+   {
+    "id": "group-difference-bmi-category-heart-rate",
+    "kind": "group_difference",
+    "score": 0.545,
+    "columns": [
+     "BMI Category",
+     "Heart Rate"
+    ],
+    "title": {
+     "learn": "Heart Rate differs by BMI Category: 84.3 for 'Obese' vs 68.98 for 'Normal'",
+     "analyst": "Heart Rate differs by BMI Category: 84.3 for 'Obese' vs 68.98 for 'Normal'",
+     "business": "Heart Rate differs by BMI Category: 84.3 for 'Obese' vs 68.98 for 'Normal'"
+    },
+    "body": {
+     "business": "On average, 'Obese' records have a Heart Rate of 84.3, while 'Normal' records have 68.98.",
+     "learn": "Average Heart Rate ranges from 68.98 ('Normal') to 84.3 ('Obese'). The correlation ratio \u03b7 = 0.61 is strong: about 38% of the variation in Heart Rate lines up with which BMI Category group a row belongs to.",
+     "analyst": "\u03b7 = 0.61 (\u03b7\u00b2 = 0.38), one-way ANOVA p < 0.001, n = 374. Means: Obese 84.3; Overweight 70.95; Normal 68.98."
+    },
+    "stat": {
+     "measure": "eta",
+     "value": 0.612472,
+     "p_value": 0.0,
+     "n": 374,
+     "strength": "strong"
+    },
+    "chart": {
+     "type": "group_stats",
+     "value_column": "Heart Rate",
+     "group_column": "BMI Category",
+     "overall_mean": 70.165775,
+     "groups": [
+      {
+       "group": "Obese",
+       "n": 10,
+       "mean": 84.3,
+       "median": 84.5,
+       "q1": 83.25,
+       "q3": 85.0,
+       "min": 82.0,
+       "max": 86.0
+      },
+      {
+       "group": "Overweight",
+       "n": 148,
+       "mean": 70.945946,
+       "median": 72.0,
+       "q1": 68.0,
+       "q3": 75.0,
+       "min": 65.0,
+       "max": 81.0
+      },
+      {
+       "group": "Normal",
+       "n": 216,
+       "mean": 68.976852,
+       "median": 70.0,
+       "q1": 68.0,
+       "q3": 70.0,
+       "min": 65.0,
+       "max": 80.0
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "code": "\"\"\"Data cleaning steps generated automatically.\n\nSource file: sleep_health.csv\n\"\"\"\nimport pandas as pd\n\nPATH = 'sleep_health.csv'\n\n# Read everything as text so placeholder values like 'None' are not silently lost\ndf = pd.read_csv(PATH, sep=',', encoding='utf-8-sig', dtype=str, keep_default_na=False, na_filter=False)\ndf = df.astype(str)\ndf.columns = [str(c) for c in df.columns]\ndf = df.reset_index(drop=True)\n\n# Step 1: Merge labels in 'BMI Category': 'Normal Weight' \u2192 'Normal'\ndf['BMI Category'] = df['BMI Category'].replace({'Normal Weight': 'Normal'})\n\n# Step 2: Split 'Blood Pressure' into 'Systolic BP' and 'Diastolic BP'\nparts = df['Blood Pressure'].str.split('/', n=1, expand=True).reindex(columns=[0, 1])\ndf.insert(df.columns.get_loc('Blood Pressure') + 1, 'Systolic BP', pd.to_numeric(parts[0].str.strip(), errors='coerce'))\ndf.insert(df.columns.get_loc('Blood Pressure') + 2, 'Diastolic BP', pd.to_numeric(parts[1].str.strip(), errors='coerce'))\ndf = df.drop(columns=['Blood Pressure'])\n\n# Step 3: Convert 'Gender' to category\ndf['Gender'] = df['Gender'].astype('category')\n\n# Step 4: Convert 'Age' to whole number\ndf['Age'] = pd.to_numeric(df['Age'].str.strip(), errors='coerce').astype('Int64')\n\n# Step 5: Convert 'Occupation' to category\ndf['Occupation'] = df['Occupation'].astype('category')\n\n# Step 6: Convert 'Sleep Duration' to decimal number\ndf['Sleep Duration'] = pd.to_numeric(df['Sleep Duration'].str.strip(), errors='coerce').astype('float64')\n\n# Step 7: Convert 'Quality of Sleep' to whole number\ndf['Quality of Sleep'] = pd.to_numeric(df['Quality of Sleep'].str.strip(), errors='coerce').astype('Int64')\n\n# Step 8: Convert 'Physical Activity Level' to whole number\ndf['Physical Activity Level'] = pd.to_numeric(df['Physical Activity Level'].str.strip(), errors='coerce').astype('Int64')\n\n# Step 9: Convert 'Stress Level' to whole number\ndf['Stress Level'] = pd.to_numeric(df['Stress Level'].str.strip(), errors='coerce').astype('Int64')\n\n# Step 10: Convert 'BMI Category' to category\ndf['BMI Category'] = df['BMI Category'].astype('category')\n\n# Step 11: Convert 'Heart Rate' to whole number\ndf['Heart Rate'] = pd.to_numeric(df['Heart Rate'].str.strip(), errors='coerce').astype('Int64')\n\n# Step 12: Convert 'Daily Steps' to whole number\ndf['Daily Steps'] = pd.to_numeric(df['Daily Steps'].str.strip(), errors='coerce').astype('Int64')\n\n# Step 13: Convert 'Sleep Disorder' to category\ndf['Sleep Disorder'] = df['Sleep Disorder'].astype('category')\n",
+ "session": {
+  "id": "00000000000000000000000000000000",
+  "filename": "sleep_health.csv",
+  "sheet_name": null,
+  "created_at": 0,
+  "status": "ready",
+  "stage": "done",
+  "message": "",
+  "progress": 1,
+  "error": null
+ }
+}

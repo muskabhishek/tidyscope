@@ -1,0 +1,19 @@
+# Render Blueprint — one-click deploy of the Docker image.
+# Render → New → Blueprint → pick this repository. Render sets $PORT; the Dockerfile honours it.
+services:
+  - type: web
+    name: tidyscope
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      - key: SESSION_TTL_HOURS
+        value: "6"
+      - key: WORKER_THREADS
+        value: "1"
+      - key: MAX_SESSIONS_IN_MEMORY
+        value: "8"

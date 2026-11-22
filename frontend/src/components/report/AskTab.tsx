@@ -1,0 +1,232 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+import { api } from "../../lib/api";
+import { readSession, writeSession } from "../../lib/hooks";
+import { usePrefs } from "../../lib/prefs";
+import type { ChatAnswer, Mode } from "../../lib/types";
+import { ChartView } from "../charts/RelationCharts";
+import { IconCopy } from "../icons";
+import { Button, Card, cx, LevelIcon, Spinner } from "../ui";
+
+interface Turn {
+  id: number;
+  question: string;
+  answer?: ChatAnswer;
+  error?: string;
+}
+
+const INTRO: Record<Mode, string> = {
+  learn:
+    "Ask a question in plain words. You'll see how it was understood, the answer, a chart, and the pandas code that computed it — a good way to learn the code behind each question.",
+  analyst: "Plain-language queries → pandas. Each answer shows the parsed intent and the exact code.",
+  business: "Ask anything about your data in everyday language — for example averages, counts or comparisons.",
+};
+
+export function AskTab({ id }: { id: string }) {
+  const { mode } = usePrefs();
+  const storageKey = `chat:${id}`;
+  const [turns, setTurns] = useState<Turn[]>(() => readSession<Turn[]>(storageKey, []));
+  const [input, setInput] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
+  const suggestions = useQuery({ queryKey: ["chat-suggestions", id], queryFn: () => api.chatSuggestions(id) });
+
+  // Effects must return nothing (or a cleanup fn) — newer browsers return a Promise from scrollIntoView.
+  useEffect(() => {
+    writeSession(storageKey, turns.filter((t) => t.answer || t.error));
+  }, [storageKey, turns]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [turns.length]);
+
+  const ask = useMutation({
+    mutationFn: ({ question }: { question: string; turnId: number }) => api.ask(id, question),
+    onSuccess: (answer, { turnId }) => setTurns((ts) => ts.map((t) => (t.id === turnId ? { ...t, answer } : t))),
+    onError: (err, { turnId }) =>
+      setTurns((ts) => ts.map((t) => (t.id === turnId ? { ...t, error: (err as Error).message } : t))),
+  });
+
+  const send = (question: string) => {
+    const q = question.trim();
+    if (!q || ask.isPending) return;
+    const turnId = Date.now();
+    setTurns((ts) => [...ts, { id: turnId, question: q }]);
+    setInput("");
+    ask.mutate({ question: q, turnId });
+  };
+
+  const onSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    send(input);
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      {turns.length === 0 ? (
+        <Card className="p-5">
+          <h2 className="font-semibold">Ask your data</h2>
+          <p className="mt-1 text-sm text-ink-2">{INTRO[mode]}</p>
+          <p className="mt-3 text-xs text-ink-3">
+            Answers are computed with rules and pandas on your cleaned data — no AI model reads your data, so questions it
+            can't match are answered with “I couldn't match that” instead of a guess.
+          </p>
+          <Chips items={suggestions.data ?? []} onPick={send} disabled={ask.isPending} />
+        </Card>
+      ) : (
+        <div className="flex justify-end">
+          <Button variant="ghost" onClick={() => setTurns([])}>
+            Clear conversation
+          </Button>
+        </div>
+      )}
+
+      <ol className="space-y-4" aria-live="polite">
+        {turns.map((t) => (
+          <li key={t.id} className="space-y-2">
+            <div className="flex justify-end">
+              <div className="max-w-[85%] rounded-2xl rounded-br-md bg-accent px-3.5 py-2 text-sm text-white">{t.question}</div>
+            </div>
+            {t.answer ? (
+              <AnswerCard a={t.answer} mode={mode} onPick={send} busy={ask.isPending} />
+            ) : t.error ? (
+              <Card className="flex gap-2 p-4 text-sm">
+                <LevelIcon level="critical" /> {t.error}
+              </Card>
+            ) : (
+              <Card className="flex items-center gap-2 p-4 text-sm text-ink-2">
+                <Spinner size={14} /> Working it out…
+              </Card>
+            )}
+          </li>
+        ))}
+      </ol>
+      <div ref={endRef} />
+
+      <form onSubmit={onSubmit} className="sticky bottom-3 z-10 flex gap-2 rounded-2xl border border-line bg-surface p-2 shadow-lg">
+        <label htmlFor="chat-input" className="sr-only">
+          Ask a question about the data
+        </label>
+        <input
+          id="chat-input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          maxLength={500}
+          autoComplete="off"
+          placeholder={suggestions.data?.[0] ? `e.g. ${suggestions.data[0]}` : "Ask a question about the data"}
+          className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-ink-3"
+        />
+        <Button type="submit" variant="primary" disabled={!input.trim() || ask.isPending}>
+          {ask.isPending ? <Spinner size={14} /> : null} Ask
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+function Chips({ items, onPick, disabled }: { items: string[]; onPick: (q: string) => void; disabled?: boolean }) {
+  if (!items.length) return null;
+  return (
+    <div className="mt-3 flex flex-wrap gap-2">
+      {items.map((s) => (
+        <button
+          key={s}
+          type="button"
+          disabled={disabled}
+          onClick={() => onPick(s)}
+          className="rounded-full border border-line bg-surface px-3 py-1 text-left text-xs text-ink-2 hover:border-accent hover:text-ink disabled:opacity-50"
+        >
+          {s}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function AnswerCard({ a, mode, onPick, busy }: { a: ChatAnswer; mode: Mode; onPick: (q: string) => void; busy: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(a.code ?? "");
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+  const code = a.code && (
+    <div className="relative">
+      <pre className="overflow-x-auto rounded-lg bg-surface-2 p-3 pr-10 font-mono text-xs leading-relaxed text-ink">{a.code}</pre>
+      <button
+        type="button"
+        onClick={copy}
+        className="absolute top-2 right-2 rounded p-1 text-ink-3 hover:bg-surface hover:text-ink"
+        aria-label={copied ? "Copied" : "Copy code"}
+        title={copied ? "Copied" : "Copy code"}
+      >
+        <IconCopy size={14} />
+      </button>
+    </div>
+  );
+
+  return (
+    <Card className={cx("p-4", !a.ok && "border-dashed")}>
+      <div className="mb-1.5 text-xs text-ink-3">
+        {a.ok ? "I read this as: " : ""}
+        <span className="text-ink-2">{a.understood}</span>
+      </div>
+      <p className="text-[15px] leading-relaxed">{a.answer[mode]}</p>
+      {a.chart && (
+        <div className="mt-4">
+          <ChartView chart={a.chart} />
+        </div>
+      )}
+      {a.table && a.table.rows.length > 0 && <AnswerTable table={a.table} />}
+      {mode === "learn" && code && <div className="mt-3">{code}</div>}
+      {mode === "analyst" && code && (
+        <details className="mt-3">
+          <summary className="cursor-pointer text-xs font-medium text-ink-3 select-none hover:text-ink">pandas code</summary>
+          <div className="mt-2">{code}</div>
+        </details>
+      )}
+      <Chips items={a.suggestions} onPick={onPick} disabled={busy} />
+    </Card>
+  );
+}
+
+function AnswerTable({ table }: { table: NonNullable<ChatAnswer["table"]> }) {
+  const [all, setAll] = useState(false);
+  const rows = all ? table.rows : table.rows.slice(0, 8);
+  return (
+    <div className="mt-3">
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs tabular">
+          <thead>
+            <tr className="text-ink-3">
+              {table.columns.map((c, i) => (
+                <th key={c} className={cx("border-b border-line py-1 font-medium", i === 0 ? "pr-3 text-left" : "px-2 text-right")}>
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i} className="border-b border-line last:border-0">
+                {r.map((v, j) => (
+                  <td key={j} className={cx("py-1", j === 0 ? "pr-3 text-ink-2" : "px-2 text-right")}>
+                    {typeof v === "number" ? v.toLocaleString("en-US", { maximumFractionDigits: 3 }) : v}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {table.rows.length > 8 && (
+        <button type="button" onClick={() => setAll(!all)} className="mt-1 text-xs font-medium text-ink-3 hover:text-ink">
+          {all ? "Show fewer" : `Show all ${table.rows.length} rows`}
+        </button>
+      )}
+    </div>
+  );
+}
