@@ -19,7 +19,7 @@ KIND_LABEL = {
 TYPE_LABEL = {
     "numeric_continuous": "Numeric", "numeric_discrete": "Scale / count", "binary": "Two values",
     "categorical": "Category", "boolean": "Yes / no", "datetime": "Date", "text": "Free text",
-    "identifier": "ID", "constant": "Constant", "empty": "Empty",
+    "identifier": "ID", "constant": "Constant", "empty": "Empty", "code": "Code / ID", "duration": "Duration",
 }
 LEVEL_ICON = {"critical": "●", "warning": "▲", "info": "i"}
 
@@ -218,7 +218,7 @@ def _quality(q: dict, mode: str) -> str:
             f'<div class="track"><div class="fill {level}" style="width:{max(v, 1):.0f}%"></div></div>{hint}</div>'
         )
     return (
-        f'<div class="card quality"><h2>Data quality</h2><div class="score"><b>{round(q["score"])}</b> / 100 '
+        f'<div class="card quality"><h2>Data quality</h2><div class="score"><b>{q.get("display", round(q["score"]))}</b> / 100 '
         f'<span>Grade <b>{q["grade"]}</b> · {GRADE_WORDS[q["grade"]]}</span></div>{"".join(rows)}</div>'
     )
 

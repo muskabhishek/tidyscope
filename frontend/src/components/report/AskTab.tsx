@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { api } from "../../lib/api";
-import { readSession, writeSession } from "../../lib/hooks";
+import { readSession, usePersistentState, writeSession } from "../../lib/hooks";
 import { usePrefs } from "../../lib/prefs";
 import type { ChatAnswer, Mode } from "../../lib/types";
 import { ChartView } from "../charts/RelationCharts";
@@ -142,31 +142,62 @@ function Chips({ items, onPick, disabled }: { items: string[]; onPick: (q: strin
   );
 }
 
-function AnswerCard({ a, mode, onPick, busy }: { a: ChatAnswer; mode: Mode; onPick: (q: string) => void; busy: boolean }) {
+type CodeLang = "pandas" | "sql";
+
+/** pandas / SQL tabs with a copy button for the visible one. The language choice is remembered. */
+function CodeBlock({ pandas, sql }: { pandas: string | null; sql: string | null }) {
+  const [lang, setLang] = usePersistentState<CodeLang>("chat-code-lang", "pandas");
   const [copied, setCopied] = useState(false);
+  const active: CodeLang = lang === "sql" && sql ? "sql" : pandas ? "pandas" : "sql";
+  const text = active === "sql" ? sql : pandas;
+  if (!text) return null;
+
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(a.code ?? "");
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
       /* clipboard blocked */
     }
   };
-  const code = a.code && (
-    <div className="relative">
-      <pre className="overflow-x-auto rounded-lg bg-surface-2 p-3 pr-10 font-mono text-xs leading-relaxed text-ink">{a.code}</pre>
-      <button
-        type="button"
-        onClick={copy}
-        className="absolute top-2 right-2 rounded p-1 text-ink-3 hover:bg-surface hover:text-ink"
-        aria-label={copied ? "Copied" : "Copy code"}
-        title={copied ? "Copied" : "Copy code"}
-      >
-        <IconCopy size={14} />
-      </button>
+  return (
+    <div className="overflow-hidden rounded-lg bg-surface-2">
+      <div className="flex items-center gap-1 border-b border-line px-2 pt-1.5">
+        {(["pandas", "sql"] as CodeLang[])
+          .filter((l) => (l === "sql" ? sql : pandas))
+          .map((l) => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => setLang(l)}
+              aria-pressed={active === l}
+              className={cx(
+                "-mb-px border-b-2 px-2 pb-1 text-xs font-medium",
+                active === l ? "border-accent text-ink" : "border-transparent text-ink-3 hover:text-ink",
+              )}
+            >
+              {l === "sql" ? "SQL" : "pandas"}
+            </button>
+          ))}
+        {active === "sql" && <span className="ml-1 pb-1 text-[11px] text-ink-3">table “data” = your file</span>}
+        <button
+          type="button"
+          onClick={copy}
+          className="ml-auto mb-1 rounded p-1 text-ink-3 hover:bg-surface hover:text-ink"
+          aria-label={copied ? "Copied" : `Copy ${active === "sql" ? "SQL" : "pandas code"}`}
+          title={copied ? "Copied" : "Copy"}
+        >
+          <IconCopy size={14} />
+        </button>
+      </div>
+      <pre className="overflow-x-auto p-3 font-mono text-xs leading-relaxed text-ink">{text}</pre>
     </div>
   );
+}
+
+function AnswerCard({ a, mode, onPick, busy }: { a: ChatAnswer; mode: Mode; onPick: (q: string) => void; busy: boolean }) {
+  const code = (a.code || a.sql) && <CodeBlock pandas={a.code} sql={a.sql ?? null} />;
 
   return (
     <Card className={cx("p-4", !a.ok && "border-dashed")}>
@@ -184,7 +215,9 @@ function AnswerCard({ a, mode, onPick, busy }: { a: ChatAnswer; mode: Mode; onPi
       {mode === "learn" && code && <div className="mt-3">{code}</div>}
       {mode === "analyst" && code && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-xs font-medium text-ink-3 select-none hover:text-ink">pandas code</summary>
+          <summary className="cursor-pointer text-xs font-medium text-ink-3 select-none hover:text-ink">
+            Code (pandas{a.sql ? " · SQL" : ""})
+          </summary>
           <div className="mt-2">{code}</div>
         </details>
       )}

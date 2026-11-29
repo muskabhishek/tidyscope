@@ -120,4 +120,5 @@ def test_demo_leakage_excluded(retail):
 def test_demo_summary_admits_weak_model(retail):
     m = train_models(retail.clean, retail.profile, retail.eda)
     text = m["summary"]["business"]
-    assert "doesn't beat that on plain accuracy" in text and "signal is weak" in text
+    # better than guessing on balanced accuracy, but not on plain accuracy: the summary must say both
+    assert "doesn't beat that on plain accuracy" in text and "signal is moderate" in text

@@ -61,9 +61,9 @@ def make_preprocessor(numeric, categorical):
     return ColumnTransformer([
         ("num", Pipeline([("impute", SimpleImputer(strategy="median")),
                           ("scale", StandardScaler())]), numeric),
-        ("cat", Pipeline([("impute", SimpleImputer(strategy="most_frequent")),
-                          ("onehot", OneHotEncoder(handle_unknown="infrequent_if_exist",
-                                                   max_categories=20, sparse_output=False))]), categorical),
+        # missing categories become their own label: fast, and missingness itself can carry signal
+        ("cat", Pipeline([("impute", SimpleImputer(strategy="constant", fill_value="(missing)")),
+                          ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]), categorical),
     ])
 
 
@@ -74,14 +74,18 @@ def duplicate_groups(X, y):
 
 CLASSIFIERS = {
     "baseline": lambda: DummyClassifier(strategy="most_frequent"),
-    "logistic": lambda: LogisticRegression(max_iter=2000),
-    "random_forest": lambda: RandomForestClassifier(n_estimators=200, min_samples_leaf=2, random_state=0),
-    "gradient_boosting": lambda: HistGradientBoostingClassifier(random_state=0),
+    # class_weight="balanced": mistakes on a rare class cost as much as on a common one, so imbalanced
+    # targets (e.g. 22% loan defaults) aren't "solved" by always predicting the majority.
+    "logistic": lambda: LogisticRegression(max_iter=2000, class_weight="balanced"),
+    # "balanced_subsample": same idea, per bootstrap sample (scikit-learn 1.9 rejects "balanced" with text labels)
+    "random_forest": lambda: RandomForestClassifier(n_estimators=100, min_samples_leaf=2,
+                                                    class_weight="balanced_subsample", random_state=0),
+    "gradient_boosting": lambda: HistGradientBoostingClassifier(class_weight="balanced", random_state=0),
 }
 REGRESSORS = {
     "baseline": lambda: DummyRegressor(strategy="mean"),
     "ridge": lambda: Ridge(alpha=1.0),
-    "random_forest": lambda: RandomForestRegressor(n_estimators=200, min_samples_leaf=2, random_state=0),
+    "random_forest": lambda: RandomForestRegressor(n_estimators=100, min_samples_leaf=2, random_state=0),
     "gradient_boosting": lambda: HistGradientBoostingRegressor(random_state=0),
 }
 
@@ -261,6 +265,9 @@ def train_models(clean: pd.DataFrame, profile: dict, eda: dict, on_progress: Pro
         if n_splits < 2:
             raise MLError("Not enough distinct rows to cross-validate (need at least 2 per class).")
         cv = make_cv(problem, n_splits)
+    # Grouped splitting loops over every group in Python (seconds on 20k rows), so compute the folds ONCE
+    # and reuse them everywhere. Same folds as make_cv() would produce, so the exported script still matches.
+    splits = list(cv.split(X, y, groups))
     keys = list(CLASSIFIERS if problem == "classification" else REGRESSORS)
 
     leaderboard = []
@@ -270,7 +277,7 @@ def train_models(clean: pd.DataFrame, profile: dict, eda: dict, on_progress: Pro
         start = time.perf_counter()
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            res = cross_validate(pipe, X, y, groups=groups, cv=cv, scoring=scoring, error_score=np.nan)
+            res = cross_validate(pipe, X, y, cv=splits, scoring=scoring, error_score=np.nan)
         scores = {}
         for m in metrics:
             vals = res[f"test_{m['key']}"]
@@ -295,10 +302,10 @@ def train_models(clean: pd.DataFrame, profile: dict, eda: dict, on_progress: Pro
     leaky = _leaky_score(best["model"], spec, X, y, problem, primary, n_splits) if dup_rows else None
 
     report("Measuring which inputs matter", 0.78)
-    importance = _importance(best["model"], spec, X, y, groups, cv, primary, problem)
+    importance = _importance(best["model"], spec, X, y, splits, primary, problem)
 
     report("Building the error breakdown", 0.92)
-    details = _best_details(best["model"], spec, X, y, groups, cv, problem)
+    details = _best_details(best["model"], spec, X, y, splits, problem)
 
     result = {
         "target": target,
@@ -321,6 +328,9 @@ def train_models(clean: pd.DataFrame, profile: dict, eda: dict, on_progress: Pro
 
 
 LEAK_SINGLE_FEATURE = 0.98
+LEAK_SAMPLE = 5000
+IMPORTANCE_FOLDS = 3
+IMPORTANCE_ROWS = 2000
 
 
 def _single_feature_leaks(spec, X, y, groups, cv, problem, primary) -> dict[str, float]:
@@ -330,6 +340,13 @@ def _single_feature_leaks(spec, X, y, groups, cv, problem, primary) -> dict[str,
 
     make_preprocessor = _core["make_preprocessor"]
     tree = DecisionTreeClassifier if problem == "classification" else DecisionTreeRegressor
+    # A leak is obvious even on a sample: screen on <= LEAK_SAMPLE rows with 3 folds (fast on big files).
+    if len(X) > LEAK_SAMPLE:
+        pick = np.random.default_rng(0).choice(len(X), LEAK_SAMPLE, replace=False)
+        Xs, ys, gs = X.iloc[pick], y.iloc[pick], groups[pick]
+    else:
+        Xs, ys, gs = X, y, groups
+    screen_splits = list(make_cv(problem, min(3, _n_splits(ys, gs, problem))).split(Xs, ys, gs))
     out = {}
     for col in list(X.columns):
         num = [col] if col in spec["numeric"] else []
@@ -337,7 +354,7 @@ def _single_feature_leaks(spec, X, y, groups, cv, problem, primary) -> dict[str,
         pipe = Pipeline([("prep", make_preprocessor(num, cat)), ("model", tree(max_depth=3, random_state=0))])
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            res = cross_validate(pipe, X[[col]], y, groups=groups, cv=cv, scoring=primary, error_score=np.nan)
+            res = cross_validate(pipe, Xs[[col]], ys, cv=screen_splits, scoring=primary, error_score=np.nan)
         score = float(np.nanmean(res["test_score"]))
         if score >= LEAK_SINGLE_FEATURE:
             out[col] = score
@@ -356,16 +373,20 @@ def _leaky_score(key, spec, X, y, problem, primary, n_splits) -> float | None:
     return _f(np.nanmean(res["test_score"]))
 
 
-def _importance(key, spec, X, y, groups, cv, primary, problem) -> list[dict]:
+def _importance(key, spec, X, y, splits, primary, problem) -> list[dict]:
     """Permutation importance on each held-out fold, averaged: how much the score drops when a column is shuffled."""
     totals: dict[str, list[float]] = {c: [] for c in X.columns}
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        for train_idx, test_idx in cv.split(X, y, groups):
+        for fold, (train_idx, test_idx) in enumerate(splits):
+            if fold == IMPORTANCE_FOLDS:
+                break  # a few held-out folds give a stable ranking; all of them just cost time
+            if len(test_idx) > IMPORTANCE_ROWS:
+                test_idx = np.random.default_rng(fold).choice(test_idx, IMPORTANCE_ROWS, replace=False)
             pipe = make_pipeline(key, problem, spec["numeric"], spec["categorical"])
             pipe.fit(X.iloc[train_idx], y.iloc[train_idx])
             r = permutation_importance(pipe, X.iloc[test_idx], y.iloc[test_idx], scoring=primary,
-                                       n_repeats=5, random_state=0)
+                                       n_repeats=3, random_state=0)
             for col, v in zip(X.columns, r.importances_mean):
                 totals[col].append(float(v))
     out = [{"column": c, "mean": _f(np.mean(v)), "std": _f(np.std(v))} for c, v in totals.items()]
@@ -373,11 +394,11 @@ def _importance(key, spec, X, y, groups, cv, primary, problem) -> list[dict]:
     return out
 
 
-def _best_details(key, spec, X, y, groups, cv, problem) -> dict:
+def _best_details(key, spec, X, y, splits, problem) -> dict:
     pipe = make_pipeline(key, problem, spec["numeric"], spec["categorical"])
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        pred = cross_val_predict(pipe, X, y, groups=groups, cv=cv)
+        pred = cross_val_predict(pipe, X, y, cv=splits)
     if problem == "classification":
         labels = y.value_counts().index.tolist()
         cm = confusion_matrix(y, pred, labels=labels)
@@ -470,6 +491,12 @@ def _summary(r: dict, best: dict, baseline: dict) -> dict:
         business += weak
         learn += weak
         analyst += f" Weak signal (+{gain:.3f} over baseline)."
+    elif gain < 0.25:
+        moderate = (f" The signal is moderate: clearly better than guessing, but with enough mistakes that it suits "
+                    f"prioritising which cases to check, not deciding {target} automatically.")
+        business += moderate
+        learn += moderate
+        analyst += f" Moderate signal (+{gain:.3f} over baseline)."
 
     if top_txt:
         business += f" The most useful inputs are {top_txt}."

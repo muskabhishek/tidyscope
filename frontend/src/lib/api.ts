@@ -56,6 +56,7 @@ export const api = {
   reportUrl: (id: string, mode: string, download: boolean) =>
     `${BASE}/api/sessions/${id}/export/report?mode=${mode}&download=${download}`,
   notebookUrl: (id: string, mode: string) => `${BASE}/api/sessions/${id}/export/notebook?mode=${mode}`,
+  deckUrl: (id: string, mode: string) => `${BASE}/api/sessions/${id}/export/deck?mode=${mode}`,
   modelCodeUrl: (id: string) => `${BASE}/api/sessions/${id}/models/code`,
   resetPlan: (id: string) => request<Analysis>(`/api/sessions/${id}/plan/reset`, { method: "POST" }),
   rows: (id: string, stage: "raw" | "clean", offset: number, limit: number) =>

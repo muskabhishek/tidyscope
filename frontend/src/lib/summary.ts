@@ -1,4 +1,4 @@
-import { fmtPct, plural } from "./format";
+import { fmtPct, plural, scoreText } from "./format";
 import type { Analysis, LogEntry, Mode, PlanStep, Warning } from "./types";
 
 export const GRADE_WORDS: Record<string, string> = {
@@ -62,13 +62,13 @@ export function buildSummary(a: Analysis, mode: Mode): string[] {
 
   if (mode === "business") {
     out.push(`This file has ${plural(a.meta.n_rows, "record")} with ${plural(a.meta.n_columns, "field")} each.`);
-    out.push(`Overall data quality is ${GRADE_WORDS[q.grade]} (${Math.round(q.score)} out of 100).`);
+    out.push(`Overall data quality is ${GRADE_WORDS[q.grade]} (${scoreText(q.score)} out of 100).`);
   } else if (mode === "learn") {
     out.push(
       `The table has ${plural(a.meta.n_rows, "row")} (observations) and ${plural(a.meta.n_columns, "column")} (variables).`,
     );
     out.push(
-      `Its data-quality score is ${Math.round(q.score)} out of 100 (grade ${q.grade}): a weighted mix of completeness, validity, consistency and uniqueness.`,
+      `Its data-quality score is ${scoreText(q.score)} out of 100 (grade ${q.grade}): a weighted mix of completeness, validity, consistency and uniqueness.`,
     );
   } else {
     out.push(`${plural(a.meta.n_rows, "row")} × ${plural(a.meta.n_columns, "column")}. Quality ${q.score} (${q.grade}).`);

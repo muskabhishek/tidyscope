@@ -18,13 +18,13 @@ def summary_sentences(result, mode: str, ml: dict | None = None) -> list[str]:
     out: list[str] = []
     if mode == "business":
         out.append(f"This file has {plural(meta.n_rows, 'record')} with {plural(meta.n_columns, 'field')} each.")
-        out.append(f"Overall data quality is {GRADE_WORDS[q['grade']]} ({round(q['score'])} out of 100).")
+        out.append(f"Overall data quality is {GRADE_WORDS[q['grade']]} ({q.get('display', round(q['score']))} out of 100).")
     elif mode == "learn":
         out.append(
             f"The table has {plural(meta.n_rows, 'row')} (observations) and {plural(meta.n_columns, 'column')} (variables)."
         )
         out.append(
-            f"Its data-quality score is {round(q['score'])} out of 100 (grade {q['grade']}): a weighted mix of "
+            f"Its data-quality score is {q.get('display', round(q['score']))} out of 100 (grade {q['grade']}): a weighted mix of "
             "completeness, validity, consistency and uniqueness."
         )
     else:

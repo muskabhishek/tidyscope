@@ -344,6 +344,37 @@ def export_report(session: SessionDep, mode: Mode = "business", download: bool =
     return Response(html, media_type="text/html; charset=utf-8", headers=headers)
 
 
+PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+
+
+def _models_for_deck(session: Session) -> dict | None:
+    """Up-to-date model results, training them now if needed (the deck must say which model works best)."""
+    from engine.ml import MLError, train_models
+
+    fresh = _fresh_models(session)
+    result = session.result
+    if fresh is not None or result.eda["target"]["column"] is None:
+        return fresh
+    key = session.model_key()
+    try:
+        models = train_models(result.clean, result.profile, result.eda)
+    except MLError:
+        return None  # e.g. too few rows per class — the deck explains there is no model slide
+    session.update(ml_status="ready", ml_result=models, ml_key=key, ml_message="Done", ml_progress=1.0, ml_error=None)
+    return models
+
+
+@router.get("/sessions/{session_id}/export/deck")
+def export_deck(session: SessionDep, mode: Mode = "business") -> Response:
+    """PowerPoint presentation: findings, best model, recommendations (native, editable charts)."""
+    from engine.deck import build_deck
+
+    result = ready(session).result
+    body = build_deck(result, mode=mode, ml=_models_for_deck(session))
+    headers = {"Content-Disposition": f'attachment; filename="{_stem(session)}_presentation.pptx"'}
+    return Response(body, media_type=PPTX, headers=headers)
+
+
 @router.get("/sessions/{session_id}/rows")
 def get_rows(
     session: SessionDep,

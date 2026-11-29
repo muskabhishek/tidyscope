@@ -46,6 +46,8 @@ function trim(s: string): string {
 export const TYPE_LABELS: Record<string, string> = {
   numeric_continuous: "Numeric",
   numeric_discrete: "Scale / count",
+  duration: "Duration",
+  code: "Code / ID",
   binary: "Two values",
   categorical: "Category",
   boolean: "Yes / no",
@@ -63,9 +65,14 @@ export type TypeGroup = "numeric" | "categorical" | "other";
 
 export function typeGroup(semantic: string, role?: string): TypeGroup {
   if (role === "identifier") return "other";
-  if (semantic.startsWith("numeric")) return "numeric";
-  if (["categorical", "binary", "boolean"].includes(semantic)) return "categorical";
+  if (semantic.startsWith("numeric") || semantic === "duration") return "numeric";
+  if (["categorical", "binary", "boolean", "code"].includes(semantic)) return "categorical";
   return "other";
 }
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${fmtInt(n)} ${n === 1 ? one : many}`;
+
+/** 84.3 -> "84"; 99.9 -> "99.9": a score that isn't perfect must never display as 100. */
+export function scoreText(score: number): string {
+  return Math.round(score) === 100 && score < 100 ? score.toFixed(1) : String(Math.round(score));
+}

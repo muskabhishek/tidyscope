@@ -209,6 +209,11 @@ def _warn(level: str, code: str, message: str) -> dict:
 # --------------------------------------------------------------------------- #
 # Data quality score (computed on the RAW data, i.e. before cleaning)
 # --------------------------------------------------------------------------- #
+def score_text(score: float) -> str:
+    """84.3 -> '84'; 99.9 -> '99.9' (rounding would show a perfect 100)."""
+    return f"{score:.1f}" if round(score) == 100 and score < 100 else f"{round(score)}"
+
+
 def quality_score(raw: pd.DataFrame, schema: DatasetSchema) -> dict:
     n_rows, n_cols = raw.shape
     cells = max(n_rows * n_cols, 1)
@@ -234,9 +239,13 @@ def quality_score(raw: pd.DataFrame, schema: DatasetSchema) -> dict:
     }
     weights = {"completeness": 0.3, "validity": 0.25, "consistency": 0.2, "uniqueness": 0.25}
     score = sum(dims[k] * weights[k] for k in dims) * 100
+    shown = round(score, 1)
+    if score < 100 and shown >= 100:
+        shown = 99.9  # a file with any problem must never look perfect
     grade = "A" if score >= 90 else "B" if score >= 80 else "C" if score >= 70 else "D" if score >= 60 else "F"
     return {
-        "score": round(score, 1),
+        "score": shown,
+        "display": score_text(shown),
         "grade": grade,
         "dimensions": {k: round(v * 100, 1) for k, v in dims.items()},
         "details": {

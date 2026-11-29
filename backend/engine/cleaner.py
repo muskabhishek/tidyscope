@@ -7,13 +7,16 @@ risky ones are included as *suggestions* (enabled=False) so the user can opt in.
 from __future__ import annotations
 
 import hashlib
+import re
 import json
 from dataclasses import asdict, dataclass, field
 
 import pandas as pd
 
 from .operations import (
+    ConvertDuration,
     ConvertType,
+    DeriveAge,
     DropColumn,
     DropDuplicateRows,
     MergeCategories,
@@ -101,9 +104,14 @@ def build_plan(raw: pd.DataFrame, schema: DatasetSchema) -> list[Operation]:
                     reason="Two numbers stored in one text field.",
                 )
             )
+        elif col.duration:
+            ops.append(ConvertDuration(column=name, unit=col.duration["unit"],
+                                       reason="Durations written as text can't be calculated with."))
         elif col.target_dtype in {"float", "int", "category", "datetime", "bool"}:
-            ops.append(ConvertType(column=name, to=col.target_dtype, strip_chars=col.numeric_strip))
+            ops.append(ConvertType(column=name, to=col.target_dtype, strip_chars=col.numeric_strip,
+                                   date_format=col.date_format, pivot_year=col.date_pivot_year))
 
+    ops.extend(_age_ops(schema))
     ops.extend(_duplicate_ops(raw, schema))
     ops = sorted(ops, key=lambda op: op.phase)  # stable: keeps column order inside a phase
     _assign_stable_ids(ops)
@@ -121,6 +129,21 @@ def _assign_stable_ids(ops: list[Operation]) -> None:
             op_id, i = f"{digest[:10]}-{i}", i + 1
         seen.add(op_id)
         op.op_id = op_id
+
+
+BIRTH_RE = re.compile(r"birth|\bdob\b|d\.?o\.?b|born", re.IGNORECASE)
+
+
+def _age_ops(schema: DatasetSchema) -> list[Operation]:
+    """Birth date + another date column (e.g. loan disbursal) -> age at that event."""
+    dates = [c for c in schema.columns.values() if c.semantic_type == "datetime" and c.role == "feature"]
+    births = [c for c in dates if BIRTH_RE.search(c.name)]
+    events = [c for c in dates if not BIRTH_RE.search(c.name)]
+    if not births or not events:
+        return []
+    birth, event = births[0], events[0]
+    return [DeriveAge(column=birth.name, reference_column=event.name, new_column=f"Age at {event.name}",
+                      reason="Age at the time of the event is usually more useful than a raw birth date.")]
 
 
 def _duplicate_ops(raw: pd.DataFrame, schema: DatasetSchema) -> list[Operation]:

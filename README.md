@@ -38,6 +38,18 @@ number. There is **no LLM**: every decision is a transparent rule or statistical
 | **Leakage detection.** A planted "refund amount" column is caught and excluded, with the reason. | ![Leakage](docs/screenshots/models-leakage.png) |
 | **Ask in plain English.** Each answer shows how the question was read, the result, a chart and the pandas code. | ![Ask](docs/screenshots/ask.png) |
 
+**PowerPoint deck for your manager.** One click builds a 16:9 presentation:
+- an executive summary
+- data quality, and what was fixed
+- one slide per key finding, with an action title
+- what drives the outcome
+- **which model works best** (comparison chart and table, plus importance and a confusion matrix)
+- recommended next steps
+- an appendix
+
+Charts are **native, editable PowerPoint charts**, and every slide has speaker notes. Leaky columns are never
+presented as findings or recommendations.
+
 Plus: a data-quality score, per-column profiles, a data preview of original vs cleaned, light and dark themes,
 and exports (a runnable **Jupyter notebook**, a self-contained **HTML/PDF report**, cleaned **CSV/Excel**, and
 **Python scripts**).

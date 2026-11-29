@@ -1,10 +1,33 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 
 import { api } from "../../lib/api";
 import { MODE_INFO, usePrefs } from "../../lib/prefs";
 import { IconChevron, IconDownload } from "../icons";
-import { Button, cx } from "../ui";
+import { Button, cx, LevelIcon, Spinner } from "../ui";
+
+/** Fetch a file and hand it to the browser as a download (lets us show progress for slow exports). */
+async function downloadFile(url: string, fallbackName: string): Promise<void> {
+  const res = await fetch(url);
+  if (!res.ok) {
+    let message = `Export failed (${res.status}).`;
+    try {
+      message = (await res.json()).detail ?? message;
+    } catch {
+      /* not JSON */
+    }
+    throw new Error(message);
+  }
+  const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? fallbackName;
+  const blobUrl = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = blobUrl;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 10_000);
+}
 
 interface Item {
   label: string;
@@ -19,6 +42,20 @@ export function ExportMenu({ id }: { id: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const models = useQuery({ queryKey: ["models", id], queryFn: () => api.models(id), staleTime: 0, enabled: open });
   const trained = models.data?.status === "ready" && !models.data.stale;
+  const qc = useQueryClient();
+  const [deckState, setDeckState] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
+
+  const downloadDeck = async () => {
+    setDeckState({ busy: true, error: null });
+    try {
+      await downloadFile(api.deckUrl(id, mode), "presentation.pptx");
+      setDeckState({ busy: false, error: null });
+      qc.invalidateQueries({ queryKey: ["models", id] }); // the export may have trained the models
+      setOpen(false);
+    } catch (e) {
+      setDeckState({ busy: false, error: (e as Error).message });
+    }
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -81,6 +118,32 @@ export function ExportMenu({ id }: { id: string }) {
           className="absolute left-0 z-30 mt-1.5 sm:right-0 sm:left-auto w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-1.5 shadow-lg"
           role="menu"
         >
+          <div className="py-1">
+            <div className="px-2.5 pb-1 text-xs font-semibold tracking-wide text-ink-3 uppercase">Present</div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={downloadDeck}
+              disabled={deckState.busy}
+              className="block w-full rounded-lg px-2.5 py-1.5 text-left hover:bg-surface-2 focus:bg-surface-2 disabled:cursor-wait"
+            >
+              <div className="flex items-center gap-2 text-sm font-medium text-ink">
+                Presentation (.pptx) {deckState.busy && <Spinner size={13} />}
+              </div>
+              <div className="text-xs text-ink-3">
+                {deckState.busy
+                  ? trained
+                    ? "Preparing slides…"
+                    : "Training models and preparing slides — about 10 seconds…"
+                  : "Slides for your manager: findings, best model, next steps — editable charts"}
+              </div>
+            </button>
+            {deckState.error && (
+              <p className="flex gap-1.5 px-2.5 py-1 text-xs text-ink-2">
+                <LevelIcon level="critical" size={13} /> {deckState.error}
+              </p>
+            )}
+          </div>
           {groups.map((g) => (
             <div key={g.title} className="py-1">
               <div className="px-2.5 pb-1 text-xs font-semibold tracking-wide text-ink-3 uppercase">{g.title}</div>

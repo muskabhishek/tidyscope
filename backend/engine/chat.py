@@ -18,6 +18,7 @@ from rapidfuzz import fuzz, process
 
 from .eda import association, group_stats, prepare, strength_label
 from .insights import explain_pair, fmt
+from .sqlgen import AGG_ALIAS, TABLE, Where, agg as sql_agg, ident, lines, lit
 
 STOP = {
     "the", "a", "an", "of", "in", "on", "for", "to", "and", "or", "is", "are", "was", "were", "be", "what", "whats",
@@ -310,11 +311,12 @@ def _numeric_conditions(text: str, tokens: list[str], p: Parsed, vocab: Vocab) -
 # Answers
 # --------------------------------------------------------------------------- #
 def _answer(intent: str, understood: str, learn: str, analyst: str, business: str, *, chart=None, table=None,
-            code: str | None = None, suggestions: list[str] | None = None, ok: bool = True) -> dict:
+            code: str | None = None, sql: str | None = None, suggestions: list[str] | None = None,
+            ok: bool = True) -> dict:
     return {
         "intent": intent, "ok": ok, "understood": understood,
         "answer": {"learn": learn, "analyst": analyst, "business": business},
-        "chart": chart, "table": table, "code": code, "suggestions": suggestions or [],
+        "chart": chart, "table": table, "code": code, "sql": sql, "suggestions": suggestions or [],
     }
 
 
@@ -338,6 +340,7 @@ class Engine:
         self.ml = ml
         self.vocab = build_vocab(self.df, self.profile)
         self.n = len(self.df)
+        self.where = Where(self.df)
 
     # ------------------------------------------------------------ filtering
     def mask(self, value_filters, numeric_filters):
@@ -493,12 +496,26 @@ class Engine:
             src = f"{src}[{src}[{_q(group)}].isin({_q(restrict)})]" if not mcode else f"({src})[lambda d: d[{_q(group)}].isin({_q(restrict)})]"
         code = (f"{src}.groupby({_q(group)}, observed=True)[{_q(measure)}]"
                 f".agg([{_q(func)}, 'count']).sort_values({_q(func)}, ascending={not p.descending})")
+        extra = [f"{ident(group)} IS NOT NULL"]
+        if restrict:
+            extra.append(self.where._value_cond(group, restrict))
+        alias = ident(f"{AGG_ALIAS[agg]}_{measure}")
+        sql = lines(
+            f"SELECT {ident(group)}, {sql_agg(agg, measure)} AS {alias}, COUNT({ident(measure)}) AS rows",
+            f"FROM {TABLE}",
+            self.where.clause(other_vf, p.numeric_filters, extra),
+            f"GROUP BY {ident(group)}",
+            f"HAVING COUNT({ident(measure)}) >= {min_n}" if p.which and not big.empty else "",
+            f"ORDER BY {alias} {'DESC' if p.descending else 'ASC'}",
+            f"LIMIT {p.top_n}" if p.top_n else "",
+        )
         follow = [f"Distribution of {measure}", f"What affects {measure}?", f"How many rows per {group}?"]
         return _answer("group_aggregate", understood, learn, analyst, business, chart=chart, table=table, code=code,
-                       suggestions=follow)
+                       sql=sql, suggestions=follow)
 
     def single_agg(self, p: Parsed, measure: str, agg: str) -> dict:
-        mask, human, mcode = self.mask(p.value_filters, [f for f in p.numeric_filters if f[0] != measure] if p.agg else p.numeric_filters)
+        nf = [f for f in p.numeric_filters if f[0] != measure] if p.agg else p.numeric_filters
+        mask, human, mcode = self.mask(p.value_filters, nf)
         s = pd.to_numeric(self.df.loc[mask, measure], errors="coerce").dropna()
         if s.empty:
             return self.no_rows(human)
@@ -517,7 +534,9 @@ class Engine:
             " The median is the middle value, so it isn't pulled around by a few extreme values." if agg == "median" else ""
         )
         code = f"df.loc[{mcode or ':'}, {_q(measure)}].{ {'mean':'mean','median':'median','sum':'sum','max':'max','min':'min','std':'std'}[agg] }()"
-        return _answer("aggregate", understood, learn, analyst, business, code=code,
+        sql = lines(f"SELECT {sql_agg(agg, measure)} AS {ident(AGG_ALIAS[agg] + '_' + measure)}",
+                    f"FROM {TABLE}", self.where.clause(p.value_filters, nf))
+        return _answer("aggregate", understood, learn, analyst, business, code=code, sql=sql,
                        suggestions=[f"{word.capitalize()} {measure} by {c}" for c in self._cat_suggestions(exclude=measure)[:2]])
 
     def count(self, p: Parsed) -> dict:
@@ -527,7 +546,8 @@ class Engine:
             cols = p.columns
             if cols and self.vocab.kinds.get(cols[0]) == "categorical":
                 return self.top_values(cols[0], p.top_n or 10)
-            return _same("count", "Number of rows", f"The data has {self.n:,} rows.", code="len(df)")
+            return _same("count", "Number of rows", f"The data has {self.n:,} rows.", code="len(df)",
+                         sql=lines(f"SELECT COUNT(*) AS rows FROM {TABLE}"))
         # Conditional share when filters span 2+ columns: the first column defines the group,
         # the others the condition. Several conditions on one column (a range) stay together.
         filter_cols = list(dict.fromkeys([c for c, _ in vf] + [c for c, _, _ in nf]))
@@ -551,7 +571,15 @@ class Engine:
             analyst = f"{hit:,}/{base:,} = {share:.1%} (base rate {overall:.1%}, lift {share / overall:.1f}×)." if overall else f"{hit}/{base}"
             learn = business + " Comparing a group's rate with the overall rate shows whether the group really stands out."
             code = f"base = df[{bcode}]\nhit = base[{ccode.replace('df[', 'base[')}]\nlen(hit), len(hit) / len(base)"
-            return _answer("count", understood, learn, analyst, business, code=code,
+            cond = " AND ".join(self.where.conditions(cond_v, cond_n))
+            sql = lines(
+                f"SELECT SUM(CASE WHEN {cond} THEN 1 ELSE 0 END) AS matching,",
+                "       COUNT(*) AS group_rows,",
+                f"       SUM(CASE WHEN {cond} THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS share",
+                f"FROM {TABLE}",
+                self.where.clause(base_v, base_n),
+            )
+            return _answer("count", understood, learn, analyst, business, code=code, sql=sql,
                            suggestions=[f"Is {vf[0][0]} related to {vf[1][0]}?" if len(vf) >= 2 else "What affects " + (self.eda['target']['column'] or 'the target') + "?"])
         mask, human, mcode = self.mask(vf, nf)
         hit = int(mask.sum())
@@ -559,11 +587,13 @@ class Engine:
         business = f"{hit:,} records ({hit / self.n:.0%} of all {self.n:,}) have {have_phrase(vf, nf)}."
         analyst = f"{hit:,} / {self.n:,} rows ({hit / self.n:.1%})."
         learn = business + " We kept only the matching rows and counted them."
-        return _answer("count", understood, learn, analyst, business, code=f"df[{mcode}].shape[0]",
+        sql = lines(f"SELECT COUNT(*) AS rows FROM {TABLE}", self.where.clause(vf, nf))
+        return _answer("count", understood, learn, analyst, business, code=f"df[{mcode}].shape[0]", sql=sql,
                        suggestions=self._follow_for_filter(vf))
 
     def count_by(self, p: Parsed, group: str) -> dict:
-        mask, human, mcode = self.mask([(c, v) for c, v in p.value_filters if c != group], p.numeric_filters)
+        vf = [(c, v) for c, v in p.value_filters if c != group]
+        mask, human, mcode = self.mask(vf, p.numeric_filters)
         vc = self.df.loc[mask, group].astype("string").value_counts()
         if vc.empty:
             return self.no_rows(human)
@@ -577,7 +607,18 @@ class Engine:
         return _answer("count_by", understood, business, analyst, business,
                        chart={"type": "class_balance", "column": group, "classes": items[:12]},
                        table={"columns": [group, "rows", "%"], "rows": [[i["value"], i["count"], i["pct"]] for i in items]},
-                       code=f"df[{mcode}][{_q(group)}].value_counts()" if mcode else f"df[{_q(group)}].value_counts()")
+                       code=f"df[{mcode}][{_q(group)}].value_counts()" if mcode else f"df[{_q(group)}].value_counts()",
+                       sql=self._count_sql(group, vf, p.numeric_filters))
+
+    def _count_sql(self, group: str, vf=(), nf=(), limit: int | None = None) -> str:
+        return lines(
+            f"SELECT {ident(group)}, COUNT(*) AS rows",
+            f"FROM {TABLE}",
+            self.where.clause(list(vf), list(nf), [f"{ident(group)} IS NOT NULL"]),
+            f"GROUP BY {ident(group)}",
+            "ORDER BY rows DESC",
+            f"LIMIT {limit}" if limit else "",
+        )
 
     def top_values(self, col: str, n: int) -> dict:
         prof = self.profile["columns"][col]
@@ -589,7 +630,7 @@ class Engine:
         business = f"The most common {col} is '{top['value']}' ({top['count']:,} records, {top['pct']:.0f}%), out of {prof['unique']} different values."
         return _answer("top_values", understood, business, business, business,
                        chart={"type": "class_balance", "column": col, "classes": items[:n]},
-                       code=f"df[{_q(col)}].value_counts().head({n})",
+                       code=f"df[{_q(col)}].value_counts().head({n})", sql=self._count_sql(col, limit=n),
                        suggestions=[f"Average {m} by {col}" for m in self._num_suggestions()[:2]])
 
     def describe(self, col: str, p: Parsed | None) -> dict:
@@ -609,6 +650,16 @@ class Engine:
             return _answer("describe", understood, learn, analyst, business,
                            chart={"type": "histogram", "column": col, **prof["histogram"]},
                            code=f"df[{_q(col)}].describe()",
+                           sql=lines(
+                               f"SELECT COUNT({ident(col)}) AS count, AVG({ident(col)}) AS mean, "
+                               f"STDDEV_SAMP({ident(col)}) AS std,",
+                               f"       MIN({ident(col)}) AS min,",
+                               f"       PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY {ident(col)}) AS p25,",
+                               f"       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY {ident(col)}) AS median,",
+                               f"       PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY {ident(col)}) AS p75,",
+                               f"       MAX({ident(col)}) AS max",
+                               f"FROM {TABLE}",
+                           ),
                            suggestions=[f"Average {col} by {c}" for c in self._cat_suggestions()[:2]] + [f"What affects {col}?"])
         return self.top_values(col, 10)
 
@@ -628,9 +679,19 @@ class Engine:
             "cramers_v": f"pd.crosstab(df[{_q(res['a'])}], df[{_q(res['b'])}], normalize='index')",
             "eta": f"df.groupby({_q(b if prep.kinds[b] == 'categorical' else a)}, observed=True)[{_q(a if prep.kinds[a] == 'numeric' else b)}].describe()",
         }[s["measure"]]
+        if s["measure"] == "pearson":
+            sql = lines(f"SELECT CORR({ident(a)}, {ident(b)}) AS correlation FROM {TABLE}")
+        elif s["measure"] == "cramers_v":
+            ra, rb = ident(res["a"]), ident(res["b"])
+            sql = lines(f"SELECT {ra}, {rb}, COUNT(*) AS rows", f"FROM {TABLE}",
+                        f"WHERE {ra} IS NOT NULL AND {rb} IS NOT NULL", f"GROUP BY {ra}, {rb}", f"ORDER BY {ra}, rows DESC")
+        else:
+            cat, num = (b, a) if prep.kinds[b] == "categorical" else (a, b)
+            sql = lines(f"SELECT {ident(cat)}, COUNT({ident(num)}) AS rows, AVG({ident(num)}) AS {ident('average_' + num)}",
+                        f"FROM {TABLE}", f"WHERE {ident(cat)} IS NOT NULL", f"GROUP BY {ident(cat)}", "ORDER BY 3 DESC")
         understood = f"Relationship between {a} and {b}"
         return _answer("relationship", understood, res["body"]["learn"], res["body"]["analyst"] + f" ({s['strength']}).",
-                       res["body"]["business"], chart=res["chart"], code=code,
+                       res["body"]["business"], chart=res["chart"], code=code, sql=sql,
                        suggestions=[f"What affects {b}?", f"Distribution of {a}"])
 
     def drivers(self, target: str) -> dict:
@@ -673,8 +734,20 @@ class Engine:
                             "or above the 75th percentile counts as an outlier. Outliers aren't errors by default — check them.")
         code = (f"q1, q3 = df[{_q(col)}].quantile([0.25, 0.75])\niqr = q3 - q1\n"
                 f"df[(df[{_q(col)}] < q1 - 1.5 * iqr) | (df[{_q(col)}] > q3 + 1.5 * iqr)]")
+        c = ident(col)
+        sql = lines(
+            "WITH q AS (",
+            f"  SELECT PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY {c}) AS q1,",
+            f"         PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY {c}) AS q3",
+            f"  FROM {TABLE}",
+            ")",
+            f"SELECT {TABLE}.*",
+            f"FROM {TABLE}, q",
+            f"WHERE {c} < q1 - 1.5 * (q3 - q1) OR {c} > q3 + 1.5 * (q3 - q1)",
+        )
         return _answer("outliers", understood, learn, f"IQR fences {fmt(lo)}–{fmt(hi)}: {n} outliers.", business,
-                       chart={"type": "histogram", "column": col, **prof["histogram"]} if prof.get("histogram") else None, code=code)
+                       chart={"type": "histogram", "column": col, **prof["histogram"]} if prof.get("histogram") else None,
+                       code=code, sql=sql)
 
     def missing(self, cols: list[str]) -> dict:
         cols_p = self.profile["columns"]
@@ -683,35 +756,41 @@ class Engine:
         total = sum(missing.values())
         has = {c: m for c, m in missing.items() if m}
         understood = "Missing values" + (f" in {', '.join(cols)}" if cols else " per column")
+        sql = lines("SELECT " + ",\n       ".join(f"COUNT(*) - COUNT({ident(c)}) AS {ident(c)}" for c in missing),
+                    f"FROM {TABLE}")
         if not has:
             text = "No missing values" + (f" in {', '.join(cols)}." if cols else " anywhere in the cleaned data.")
-            return _same("missing", understood, text, code="df.isna().sum()")
+            return _same("missing", understood, text, code="df.isna().sum()", sql=sql)
         worst = max(has, key=has.get)
         business = f"{total:,} values are missing; the most affected column is {worst} ({has[worst]:,})."
         items = [{"value": c, "count": m, "pct": round(m / self.n * 100, 2)} for c, m in sorted(has.items(), key=lambda x: -x[1])]
         return _answer("missing", understood, business, business, business,
                        chart={"type": "class_balance", "column": "missing values", "classes": items[:12]},
-                       code="df.isna().sum().sort_values(ascending=False)")
+                       code="df.isna().sum().sort_values(ascending=False)", sql=sql)
 
     def duplicates(self) -> dict:
         p = self.profile
         d, ids = p["duplicate_rows_ignoring_ids"], p["identifier_columns"]
         exact = p["duplicate_rows"]
         understood = "Duplicate rows"
+        keys = ", ".join(ident(c) for c in self.df.columns if c not in ids)
+        sql = lines("SELECT COALESCE(SUM(copies - 1), 0) AS duplicate_rows",
+                    f"FROM (SELECT COUNT(*) AS copies FROM {TABLE} GROUP BY {keys}) AS groups")
         if not d:
-            return _same("duplicates", understood, "There are no duplicate rows.", code="df.duplicated().sum()")
+            return _same("duplicates", understood, "There are no duplicate rows.", code="df.duplicated().sum()", sql=sql)
         business = (f"{d:,} records ({d / self.n:.0%}) repeat another record"
                     f"{' apart from the ID' if ids and d != exact else ''}.")
         learn = business + (" Duplicates can inflate counts and make models look better than they are. You can remove "
                             "them in the Cleaning tab; the Models tab already keeps copies together when testing.")
         code = f"df.drop(columns={ids!r}).duplicated().sum()" if ids else "df.duplicated().sum()"
-        return _answer("duplicates", understood, learn, f"{d:,} duplicated rows ({exact} exact).", business, code=code)
+        return _answer("duplicates", understood, learn, f"{d:,} duplicated rows ({exact} exact).", business,
+                       code=code, sql=sql)
 
     def quality(self) -> dict:
         q = self.result.quality
         dims = ", ".join(f"{k} {v:.0f}%" for k, v in q["dimensions"].items())
         weakest = min(q["dimensions"], key=q["dimensions"].get)
-        business = f"Data quality is {round(q['score'])}/100 (grade {q['grade']}). The weakest area is {weakest} ({q['dimensions'][weakest]:.0f}%)."
+        business = f"Data quality is {q.get('display', round(q['score']))}/100 (grade {q['grade']}). The weakest area is {weakest} ({q['dimensions'][weakest]:.0f}%)."
         return _answer("quality", "Data quality", business + f" Breakdown: {dims}.", f"{q['score']} ({q['grade']}): {dims}.", business)
 
     def columns(self) -> dict:

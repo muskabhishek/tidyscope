@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { fmtBytes, fmtCompact, fmtInt, fmtPct, typeLabel } from "../../lib/format";
+import { fmtBytes, fmtCompact, fmtInt, fmtPct, scoreText, typeLabel } from "../../lib/format";
 import { usePrefs } from "../../lib/prefs";
 import { buildSummary, collectFindings, GRADE_WORDS, groupSteps } from "../../lib/summary";
 import type { Analysis, Mode } from "../../lib/types";
@@ -165,7 +165,7 @@ function QualityCard({ analysis: a, mode }: { analysis: Analysis; mode: Mode }) 
     <Card className="p-5">
       <SectionTitle>Data quality</SectionTitle>
       <div className="flex items-baseline gap-2">
-        <span className="text-4xl font-semibold tracking-tight tabular">{Math.round(q.score)}</span>
+        <span className="text-4xl font-semibold tracking-tight tabular">{scoreText(q.score)}</span>
         <span className="text-ink-3">/ 100</span>
         <span className="ml-auto text-sm text-ink-2">
           Grade <span className="font-semibold text-ink">{q.grade}</span> · {GRADE_WORDS[q.grade]}

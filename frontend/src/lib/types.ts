@@ -354,5 +354,7 @@ export interface ChatAnswer {
   chart: Chart | HistogramChart | ValueBarsChart | null;
   table: { columns: string[]; rows: (string | number)[][] } | null;
   code: string | null;
+  /** Equivalent SQL over a table named `data` (standard SQL: DuckDB / PostgreSQL). */
+  sql: string | null;
   suggestions: string[];
 }

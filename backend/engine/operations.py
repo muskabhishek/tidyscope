@@ -229,6 +229,8 @@ class ConvertType(Operation):
     phase: ClassVar[int] = 50
     to: str = "float"  # float | int | category | datetime | bool | string
     strip_chars: list[str] = field(default_factory=list)
+    date_format: str | None = None  # datetime: one explicit format for the whole column
+    pivot_year: int | None = None  # datetime: 2-digit years after this year move back a century
 
     def apply(self, df):
         s = df[self.column]
@@ -241,7 +243,12 @@ class ConvertType(Operation):
         elif self.to == "category":
             s = s.astype("category")
         elif self.to == "datetime":
-            s = pd.to_datetime(s, errors="coerce", format="mixed")
+            if self.date_format:
+                s = pd.to_datetime(s, format=self.date_format, errors="coerce")
+            else:
+                s = pd.to_datetime(s, errors="coerce", format="mixed")
+            if self.pivot_year:
+                s = s.where(~(s.dt.year > self.pivot_year), s - pd.DateOffset(years=100))
         elif self.to == "bool":
             low = s.str.lower()
             s = low.map(lambda v: True if v in TRUTHY else (False if v in FALSY else pd.NA)).astype("boolean")
@@ -264,7 +271,13 @@ class ConvertType(Operation):
         if self.to == "category":
             return f"df[{c}] = df[{c}].astype('category')"
         if self.to == "datetime":
-            return f"df[{c}] = pd.to_datetime(df[{c}], errors='coerce', format='mixed')"
+            fmt = _q(self.date_format) if self.date_format else "'mixed'"
+            code = f"df[{c}] = pd.to_datetime(df[{c}], format={fmt}, errors='coerce')"
+            if self.pivot_year:
+                code += (f"\n# two-digit years that land in the future belong to the previous century"
+                         f"\ndf[{c}] = df[{c}].where(~(df[{c}].dt.year > {self.pivot_year}), "
+                         f"df[{c}] - pd.DateOffset(years=100))")
+            return code
         if self.to == "bool":
             return (
                 f"df[{c}] = df[{c}].str.lower().map(lambda v: True if v in {_q(sorted(TRUTHY))} "
@@ -291,6 +304,12 @@ class ConvertType(Operation):
             "string": "since it is free text",
         }[self.to]
         extra = f" Removed formatting characters {self.strip_chars} first." if self.strip_chars else ""
+        if self.to == "datetime" and self.date_format:
+            human = (self.date_format.replace("%Y", "yyyy").replace("%y", "yy").replace("%m", "mm")
+                     .replace("%d", "dd").replace("%b", "Mon").replace("%B", "Month"))
+            extra += f" Every value is read with the same format ({human}), so day and month are never mixed up."
+            if self.pivot_year:
+                extra += f" Two-digit years that would be after {self.pivot_year} are moved back to the 1900s."
         return {
             "learn": f"Files store everything as text. We convert '{self.column}' to a {label} {why}.{extra}",
             "analyst": f"'{self.column}' → {self.to}.{extra}",
@@ -364,10 +383,95 @@ class DropDuplicateRows(Operation):
         }
 
 
+@dataclass(kw_only=True)
+class ConvertDuration(Operation):
+    """'1yrs 11mon' -> 23 (months)."""
+
+    kind: ClassVar[str] = "convert_duration"
+    phase: ClassVar[int] = 45
+    unit: str = "months"  # months | days
+
+    def _expr(self) -> str:
+        if self.unit == "months":
+            return "p['y'].fillna(0) * 12 + p['m'].fillna(0) + (p['w'].fillna(0) * 7 + p['d'].fillna(0)) / 30.4375"
+        return "p['y'].fillna(0) * 365.25 + p['m'].fillna(0) * 30.4375 + p['w'].fillna(0) * 7 + p['d'].fillna(0)"
+
+    def apply(self, df):
+        from .schema import DURATION_PATTERN
+
+        p = df[self.column].str.extract(DURATION_PATTERN).astype("float64")
+        y, m, w, d = (p[k].fillna(0) for k in ("y", "m", "w", "d"))
+        if self.unit == "months":  # keep in step with _expr(), which the exported code uses
+            value = y * 12 + m + (w * 7 + d) / 30.4375
+        else:
+            value = y * 365.25 + m * 30.4375 + w * 7 + d
+        df[self.column] = value.round(2).where(p.notna().any(axis=1))
+        return df, {"rows_affected": len(df), "unparsed_rows": int((~p.notna().any(axis=1)).sum())}
+
+    def to_code(self):
+        from .schema import DURATION_PATTERN
+
+        c = _q(self.column)
+        return (
+            f"p = df[{c}].str.extract({DURATION_PATTERN!r}).astype('float64')\n"
+            f"df[{c}] = ({self._expr()}).round(2).where(p.notna().any(axis=1))"
+        )
+
+    def title(self):
+        return f"Convert '{self.column}' from text to {self.unit}"
+
+    def explain(self):
+        return {
+            "learn": (
+                f"'{self.column}' stores durations as text like '1yrs 11mon'. Text can't be averaged or used by a "
+                f"model, so each value becomes a number of {self.unit} (for example '1yrs 11mon' → 23)."
+            ),
+            "analyst": f"Parse y/m/w/d components → total {self.unit} (float).",
+            "business": f"Turned '{self.column}' into a number of {self.unit} so it can be compared and analysed.",
+        }
+
+
+@dataclass(kw_only=True)
+class DeriveAge(Operation):
+    """Age in years at an event date, from a date-of-birth column."""
+
+    kind: ClassVar[str] = "derive_age"
+    phase: ClassVar[int] = 55  # after dates are converted
+    reference_column: str = ""
+    new_column: str = ""
+
+    def apply(self, df):
+        age = ((df[self.reference_column] - df[self.column]).dt.days / 365.25).round(1)
+        age = age.where((age >= 0) & (age <= 120))  # impossible ages become missing
+        df.insert(df.columns.get_loc(self.column) + 1, self.new_column, age)
+        return df, {"rows_affected": int(age.notna().sum()), "invalid": int(age.isna().sum())}
+
+    def to_code(self):
+        b, r, n = _q(self.column), _q(self.reference_column), _q(self.new_column)
+        return (
+            f"age = ((df[{r}] - df[{b}]).dt.days / 365.25).round(1)\n"
+            f"df.insert(df.columns.get_loc({b}) + 1, {n}, age.where((age >= 0) & (age <= 120)))"
+        )
+
+    def title(self):
+        return f"Add '{self.new_column}' from '{self.column}' and '{self.reference_column}'"
+
+    def explain(self):
+        return {
+            "learn": (
+                f"A birth date isn't useful on its own, but the person's age at the time of '{self.reference_column}' "
+                f"often is. We subtract the dates and divide by 365.25 to get '{self.new_column}' in years; "
+                "impossible ages (negative or over 120) become missing."
+            ),
+            "analyst": f"{self.new_column} = ({self.reference_column} − {self.column}) / 365.25 days.",
+            "business": f"Worked out each person's age at {self.reference_column} from their birth date.",
+        }
+
+
 OPERATION_REGISTRY: dict[str, type[Operation]] = {
     cls.kind: cls
     for cls in (
         StripWhitespace, ReplaceWithMissing, MergeCategories, SplitCompound,
-        ConvertType, DropColumn, DropDuplicateRows,
+        ConvertType, ConvertDuration, DeriveAge, DropColumn, DropDuplicateRows,
     )
 }

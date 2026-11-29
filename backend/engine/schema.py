@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 import warnings
 from dataclasses import asdict, dataclass, field
+from datetime import date
 
 import pandas as pd
 from rapidfuzz import fuzz
@@ -39,6 +40,29 @@ FILLER_WORDS = {
     "weight", "level", "type", "category", "status", "group", "class", "grade",
     "value", "only", "the", "a", "an", "of", "and",
 }
+
+# Candidate date formats, tried on a sample; ONE format is chosen per column so day-first and
+# month-first can never be mixed inside a column. Day-first comes before month-first: when a column is
+# ambiguous (every day <= 12) day-first wins, as in most of the world (including India), and we say so.
+DATE_FORMATS = [
+    "%Y-%m-%d", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y/%m/%d", "%Y%m%d",
+    "%d-%m-%Y", "%d/%m/%Y", "%d.%m.%Y", "%d-%m-%Y %H:%M", "%d/%m/%Y %H:%M",
+    "%m-%d-%Y", "%m/%d/%Y", "%m/%d/%Y %H:%M",
+    "%d-%m-%y", "%d/%m/%y", "%d.%m.%y",
+    "%m-%d-%y", "%m/%d/%y",
+    "%d-%b-%Y", "%d-%b-%y", "%d %b %Y", "%d %B %Y", "%b %d, %Y", "%B %d, %Y",
+]
+# "1yrs 11mon", "2 years 3 months", "5y", "3 weeks", "10 days" (case-insensitive, inline flag so the
+# generated pandas code can reuse the exact pattern without importing `re`).
+DURATION_PATTERN = (
+    r"(?i)^\s*(?:(?P<y>\d+(?:\.\d+)?)\s*(?:years?|yrs?|y)\b)?"
+    r"\s*(?:(?P<m>\d+(?:\.\d+)?)\s*(?:months?|mons?|mo|m)\b)?"
+    r"\s*(?:(?P<w>\d+(?:\.\d+)?)\s*(?:weeks?|wks?|w)\b)?"
+    r"\s*(?:(?P<d>\d+(?:\.\d+)?)\s*(?:days?|d)\b)?\s*$"
+)
+DURATION_RE = re.compile(DURATION_PATTERN)
+# Words that mark a column of codes (IDs, pincodes) rather than quantities.
+CODE_NAME_TOKENS = {"id", "code", "pincode", "pin", "zip", "zipcode", "postcode"}
 
 TYPE_THRESHOLD = 0.95  # share of values that must parse for a type to be accepted
 DATETIME_THRESHOLD = 0.90
@@ -74,6 +98,9 @@ class ColumnSchema:
     invalid_values: list[str] = field(default_factory=list)
     n_invalid: int = 0
     compound: dict | None = None
+    date_format: str | None = None  # one explicit format for the whole column (None = mixed, slower)
+    date_pivot_year: int | None = None  # 2-digit years: dates after this year move back a century
+    duration: dict | None = None  # {"unit": "months" | "days"} for "1yrs 11mon"-style text
     category_variants: list[CategoryVariant] = field(default_factory=list)
     evidence: list[str] = field(default_factory=list)
 
@@ -172,6 +199,13 @@ def _detect_type(col: ColumnSchema, values: pd.Series) -> None:
         is_int = bool((nums == nums.round()).all())
         col.target_dtype = "int" if is_int else "float"
         uniq = nums.nunique()
+        if is_int and uniq > 2 and uniq / max(len(nums), 1) < 0.95 and looks_like_code(col.name):
+            col.semantic_type, col.target_dtype = "code", "category"
+            col.evidence.append(
+                f"Whole numbers in a column named like an ID or code ({uniq:,} distinct values). They label "
+                "things rather than measure them, so they're treated as categories — no averages or correlations."
+            )
+            return
         if uniq == 1:
             col.semantic_type = "constant"
         elif uniq == 2:
@@ -204,7 +238,20 @@ def _detect_type(col: ColumnSchema, values: pd.Series) -> None:
         )
         return
 
-    # 3. Boolean words.
+    # 3. Durations written as text: "1yrs 11mon", "3 weeks".
+    parts = sample.str.extract(DURATION_PATTERN)
+    matched_d = parts.notna().any(axis=1)
+    if matched_d.mean() >= TYPE_THRESHOLD and sample.str.contains(r"[A-Za-z]").mean() >= TYPE_THRESHOLD:
+        unit = "months" if (parts["y"].notna() | parts["m"].notna()).any() else "days"
+        col.semantic_type, col.target_dtype = "duration", "float"
+        col.duration = {"unit": unit}
+        col.evidence.append(
+            f"Values are durations written as text (e.g. '{sample[matched_d].iloc[0]}'); "
+            f"they're converted to a number of {unit} so they can be averaged and modelled."
+        )
+        return
+
+    # 4. Boolean words.
     lowered = set(values.str.lower().unique())
     if any(lowered == pair or (lowered < pair and len(lowered) == 1) for pair in BOOLEAN_PAIRS):
         col.semantic_type = "boolean" if len(lowered) == 2 else "constant"
@@ -212,17 +259,41 @@ def _detect_type(col: ColumnSchema, values: pd.Series) -> None:
         col.evidence.append(f"Only boolean-like values {sorted(lowered)}.")
         return
 
-    # 4. Datetime.
+    # 5. Datetime — one explicit format for the whole column.
     if sample.str.contains(r"\d").mean() >= DATETIME_THRESHOLD:
+        fmt, rate, ambiguous = detect_date_format(sample)
+        if fmt and rate >= DATETIME_THRESHOLD:
+            col.semantic_type, col.target_dtype = "datetime", "datetime"
+            col.date_format = fmt
+            col.evidence.append(f"{rate:.0%} of values match the date format {describe_date_format(fmt)}.")
+            if ambiguous:
+                col.evidence.append(
+                    "Every day number is 12 or less, so day-first and month-first both fit; assumed day-first "
+                    "(dd-mm), the convention in India and most countries. Check a few rows if unsure."
+                )
+            if "%y" in fmt:
+                full = pd.to_datetime(values, format=fmt, errors="coerce")
+                this_year = date.today().year
+                future = int((full.dt.year > this_year).sum())
+                if future:
+                    col.date_pivot_year = this_year
+                    col.evidence.append(
+                        f"{future:,} dates with two-digit years would land in the future (e.g. "
+                        f"{int(full.dt.year.max())}); those are moved back a century (19xx)."
+                    )
+            return
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             dt = pd.to_datetime(sample, errors="coerce", format="mixed")
         if dt.notna().mean() >= DATETIME_THRESHOLD:
             col.semantic_type, col.target_dtype = "datetime", "datetime"
-            col.evidence.append(f"{dt.notna().mean():.0%} of values parse as dates.")
+            col.evidence.append(
+                f"{dt.notna().mean():.0%} of values parse as dates, but in mixed formats — each value is read "
+                "separately, so check the result."
+            )
             return
 
-    # 5. Text vs categorical.
+    # 6. Text vs categorical.
     avg_len = sample.str.len().mean()
     avg_words = sample.str.split().str.len().mean()
     unique_ratio = n_unique / n
@@ -242,15 +313,22 @@ def _detect_type(col: ColumnSchema, values: pd.Series) -> None:
 
 def parse_numeric(values: pd.Series) -> tuple[pd.Series, list[str]]:
     """Parse strings to numbers, detecting which formatting characters to strip."""
-    strip: list[str] = []
     cleaned = values.str.strip()
+    direct = pd.to_numeric(cleaned, errors="coerce")
+    if direct.notna().mean() >= TYPE_THRESHOLD:
+        return direct, []  # plain numbers: no formatting to detect (the common, fast path)
+    # Only now look for ₹/$/%/thousands separators — on a sample, which is enough to decide.
+    sample = cleaned.sample(2000, random_state=0) if len(cleaned) > 2000 else cleaned
+    strip: list[str] = []
     for ch in CURRENCY_CHARS:
-        if cleaned.str.startswith(ch).mean() > 0.5:
+        if sample.str.startswith(ch).mean() > 0.5:
             strip.append(ch)
-    if cleaned.str.endswith("%").mean() > 0.5:
+    if sample.str.endswith("%").mean() > 0.5:
         strip.append("%")
-    if strip_chars(cleaned, strip).str.match(THOUSANDS_RE).mean() > 0.2:
+    if strip_chars(sample, strip).str.match(THOUSANDS_RE).mean() > 0.2:
         strip.append(",")
+    if not strip:
+        return direct, []
     return pd.to_numeric(strip_chars(cleaned, strip), errors="coerce"), strip
 
 
@@ -258,6 +336,34 @@ def strip_chars(series: pd.Series, chars: list[str]) -> pd.Series:
     for ch in chars:
         series = series.str.replace(ch, "", regex=False)
     return series.str.strip()
+
+
+def looks_like_code(name: str) -> bool:
+    """'branch_id', 'Employee_code_ID', 'Current_pincode_ID', 'StateId' -> True."""
+    spaced = re.sub(r"([a-z])([A-Z])", r"\1 \2", name)
+    return any(t in CODE_NAME_TOKENS for t in re.split(r"[^A-Za-z0-9]+", spaced.lower()) if t)
+
+
+def detect_date_format(sample: pd.Series) -> tuple[str | None, float, bool]:
+    """Best single format for the column: (format, share parsed, ambiguous day/month)."""
+    sample = sample.sample(2000, random_state=0) if len(sample) > 2000 else sample
+    rates: list[tuple[str, float]] = []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for fmt in DATE_FORMATS:
+            rates.append((fmt, float(pd.to_datetime(sample, format=fmt, errors="coerce").notna().mean())))
+    best_fmt, best = max(rates, key=lambda r: r[1])  # max() keeps the first (day-first) on ties
+    if best == 0:
+        return None, 0.0, False
+    swapped = best_fmt.replace("%d", "%_D").replace("%m", "%d").replace("%_D", "%m")
+    ambiguous = swapped != best_fmt and dict(rates).get(swapped, 0) >= best - 1e-9
+    return best_fmt, best, ambiguous
+
+
+def describe_date_format(fmt: str) -> str:
+    human = (fmt.replace("%Y", "yyyy").replace("%y", "yy").replace("%m", "mm").replace("%d", "dd")
+             .replace("%H", "HH").replace("%M", "MM").replace("%S", "SS").replace("%b", "Mon").replace("%B", "Month"))
+    return f"'{human}'"
 
 
 def _compound_names(name: str) -> list[str]:
@@ -388,15 +494,18 @@ def find_category_variants(counts: dict[str, int], column_name: str = "") -> lis
             if a in merged or b in merged:
                 continue
             na, nb = _norm(a), _norm(b)
-            if re.sub(r"\D", "", na) != re.sub(r"\D", "", nb):
-                continue  # "Type 1" vs "Type 2" are different things
+            if re.findall(r"\d+", na) != re.findall(r"\d+", nb):
+                continue  # "Type 1" vs "Type 2", "11yrs 0mon" vs "1yrs 10mon": different numbers, different things
             ta, tb = set(na.split()), set(nb.split())
+            if any(len(t) <= 2 for t in ta ^ tb):
+                continue  # labels differ by a short code ("A-Very Low Risk" vs "C-Very Low Risk"): distinct
             small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
             kind = confidence = reason = None
             if min(len(na), len(nb)) >= 4 and fuzz.ratio(na, nb) >= 90:
                 kind, confidence = "typo", "medium"
                 reason = f"Spelled almost identically ({fuzz.ratio(na, nb):.0f}% similar) — likely a typo."
-            elif min(len(na), len(nb)) >= 4 and na != nb and sorted(na) == sorted(nb):
+            elif (min(len(na), len(nb)) >= 4 and na != nb and sorted(na) == sorted(nb)
+                  and na.replace(" ", "").isalpha() and nb.replace(" ", "").isalpha()):
                 kind, confidence = "typo", "medium"
                 reason = "Same letters in a different order — likely swapped letters (a typo)."
             elif small and small < big:
