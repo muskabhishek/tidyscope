@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { api } from "../../lib/api";
+import { filterText, useFilters } from "../../lib/filters";
 import { readSession, usePersistentState, writeSession } from "../../lib/hooks";
 import { usePrefs } from "../../lib/prefs";
 import type { ChatAnswer, Mode } from "../../lib/types";
@@ -25,6 +26,7 @@ const INTRO: Record<Mode, string> = {
 
 export function AskTab({ id }: { id: string }) {
   const { mode } = usePrefs();
+  const { filters } = useFilters();
   const storageKey = `chat:${id}`;
   const [turns, setTurns] = useState<Turn[]>(() => readSession<Turn[]>(storageKey, []));
   const [input, setInput] = useState("");
@@ -42,7 +44,7 @@ export function AskTab({ id }: { id: string }) {
   }, [turns.length]);
 
   const ask = useMutation({
-    mutationFn: ({ question }: { question: string; turnId: number }) => api.ask(id, question),
+    mutationFn: ({ question }: { question: string; turnId: number }) => api.ask(id, question, filters),
     onSuccess: (answer, { turnId }) => setTurns((ts) => ts.map((t) => (t.id === turnId ? { ...t, answer } : t))),
     onError: (err, { turnId }) =>
       setTurns((ts) => ts.map((t) => (t.id === turnId ? { ...t, error: (err as Error).message } : t))),
@@ -122,6 +124,14 @@ export function AskTab({ id }: { id: string }) {
       </ol>
       <div ref={endRef} />
 
+      {filters.length > 0 && (
+        <p className="text-center text-xs text-ink-3">
+          Answers use only rows where {filters.map(filterText).join(" · ")} —{" "}
+          <a href={`#/s/${id}/explore`} className="underline hover:text-ink">
+            see them in Explore
+          </a>
+        </p>
+      )}
       <form onSubmit={onSubmit} className="sticky bottom-3 z-10 flex gap-2 rounded-2xl border border-line bg-surface p-2 shadow-lg">
         <label htmlFor="chat-input" className="sr-only">
           Ask a question about the data

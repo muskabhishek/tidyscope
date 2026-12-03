@@ -10,12 +10,15 @@ Occupation = 'Nurse' and "stress" to the 'Stress Level' column.
 
 from __future__ import annotations
 
+import copy
+import json
 import re
 from dataclasses import dataclass, field
 
 import pandas as pd
 from rapidfuzz import fuzz, process
 
+from .filters import apply_filters, filtered_code, filtered_sql, profile_subset
 from .eda import association, group_stats, prepare, strength_label
 from .insights import explain_pair, fmt
 from .sqlgen import AGG_ALIAS, TABLE, Where, agg as sql_agg, ident, lines, lit
@@ -336,6 +339,10 @@ def _same(intent, understood, text, **kw):
     return _answer(intent, understood, text, text, text, **kw)
 
 
+# answers that describe the file itself, not a slice of rows
+WHOLE_FILE = {"quality", "overview", "columns", "models", "help", "unknown"}
+
+
 def have_phrase(value_filters, numeric_filters) -> str:
     """Reads naturally after "have": "Sleep Disorder 'Insomnia'", "Age above 50"."""
     parts = [f"{col} " + " or ".join(f"'{v}'" for v in vals) for col, vals in value_filters]
@@ -355,6 +362,7 @@ class Engine:
         self.where = Where(self.df)
         self._prep = None
         self._questions: list[dict] | None = None
+        self._subset: tuple[str, "Engine"] | None = None  # last filtered engine, reused while filters stay the same
 
     def prep(self):
         """EDA-prepared frame (sampled, typed), built once per engine — relationship questions reuse it."""
@@ -369,6 +377,43 @@ class Engine:
 
             self._questions = suggest_questions(self)
         return self._questions
+
+    # --------------------------------------------------- dashboard filters
+    def subset(self, applied) -> "Engine":
+        """The same engine over only the filtered rows (vocabulary kept, so every label is still understood)."""
+        key = json.dumps(applied.sql)
+        if self._subset and self._subset[0] == key:
+            return self._subset[1]
+        e = copy.copy(self)
+        e.df = self.df[applied.mask]
+        e.n = len(e.df)
+        e.where = Where(e.df)
+        e.profile = profile_subset(e.df, self.profile)
+        e._prep = None
+        e._questions = None
+        e._subset = None
+        self._subset = (key, e)
+        return e
+
+    def ask_filtered(self, question: str, filters: list[dict] | None) -> dict:
+        """Answer on the rows that pass the dashboard filters; the shown pandas/SQL include the filter."""
+        applied = apply_filters(self.df, filters)
+        if not applied.active:
+            return self.ask(question)
+        if applied.n == 0:
+            text = f"No rows match the filters ({applied.human}). Remove or widen a filter to get an answer."
+            return {**_same("no_rows", f"Only rows where {applied.human}", text, ok=False), "filters": applied.human}
+        a = self.subset(applied).ask(question)
+        if a["intent"] in WHOLE_FILE:
+            a["understood"] += " — for the whole file (filters don't change this)"
+            return a
+        a["understood"] += f" — only rows where {applied.human} ({applied.n:,} of {self.n:,})"
+        if a.get("code"):
+            a["code"] = filtered_code(a["code"], applied)
+        if a.get("sql"):
+            a["sql"] = filtered_sql(a["sql"], applied)
+        a["filters"] = applied.human
+        return a
 
     # ------------------------------------------------------------ filtering
     def mask(self, value_filters, numeric_filters):

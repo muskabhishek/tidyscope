@@ -146,3 +146,15 @@ export const IconArrowRight = (p: P) => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </Icon>
 );
+
+export const IconFilter = (p: P) => (
+  <Icon {...p}>
+    <path d="M3 5h18l-7 8.5V19l-4 2v-7.5z" />
+  </Icon>
+);
+
+export const IconChart = (p: P) => (
+  <Icon {...p}>
+    <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />
+  </Icon>
+);

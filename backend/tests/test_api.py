@@ -274,3 +274,34 @@ def test_not_found_cases(client, sleep_session):
     assert client.post("/api/samples/nope.csv/sessions").status_code == 404
     r = client.patch(f"/api/sessions/{sleep_session}/plan/doesnotexist", json={"enabled": True})
     assert r.status_code == 404
+
+
+# --------------------------------------------------------------------------- dashboard filters
+def test_filters_explore_and_filtered_chat(client, sleep_session):
+    sid = sleep_session
+    opts = client.get(f"/api/sessions/{sid}/filters").json()
+    gender = next(o for o in opts if o["column"] == "Gender")
+    assert gender["kind"] == "values" and {v["value"] for v in gender["values"]} == {"Male", "Female"}
+
+    flt = [{"column": "Gender", "values": ["Female"]}, {"column": "Age", "min": 30, "max": 50}]
+    dash = client.post(f"/api/sessions/{sid}/explore", json={"filters": flt}).json()
+    assert 0 < dash["n"] < dash["total"] == 374
+    assert dash["panels"] and dash["kpis"][0]["value"] == dash["n"]
+
+    a = client.post(f"/api/sessions/{sid}/chat", json={"question": "How many records?", "filters": flt}).json()
+    assert a["filters"] and "WITH data AS" in a["sql"]
+    assert a["answer"]["business"].startswith(f"The data has {dash['n']:,} rows")
+
+    rows = client.get(f"/api/sessions/{sid}/rows", params={"filters": json.dumps(flt), "limit": 5}).json()
+    assert rows["total"] == dash["n"] and len(rows["rows"]) == 5
+
+    # chat without filters still works the old way
+    assert "filters" not in client.post(f"/api/sessions/{sid}/chat", json={"question": "How many records?"}).json()
+
+
+def test_bad_filters_get_a_clear_error(client, sleep_session):
+    sid = sleep_session
+    r = client.post(f"/api/sessions/{sid}/explore", json={"filters": [{"column": "Nope", "values": ["x"]}]})
+    assert r.status_code == 422 and "Nope" in r.json()["detail"]
+    r = client.get(f"/api/sessions/{sid}/rows", params={"filters": "not json"})
+    assert r.status_code == 422

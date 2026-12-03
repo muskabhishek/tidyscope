@@ -368,8 +368,46 @@ export interface ChatAnswer {
   answer: Record<Mode, string>;
   chart: Chart | HistogramChart | ValueBarsChart | null;
   table: { columns: string[]; rows: (string | number)[][] } | null;
+  /** set when the answer used only the rows passing the dashboard filters */
+  filters?: string;
   code: string | null;
   /** Equivalent SQL over a table named `data` (standard SQL: DuckDB / PostgreSQL). */
   sql: string | null;
   suggestions: string[];
+}
+
+// ------------------------------------------------------------------ dashboard filters
+/** A dashboard filter: `values` keeps those labels; `min`/`max` keep a number or date (YYYY-MM-DD) range. */
+export interface Filter {
+  column: string;
+  values?: string[];
+  min?: number | string | null;
+  max?: number | string | null;
+}
+
+export interface FilterOption {
+  column: string;
+  kind: "values" | "range" | "dates";
+  semantic_type: string;
+  values?: { value: string; count: number }[];
+  min?: number | string;
+  max?: number | string;
+  integer?: boolean;
+}
+
+export interface DashboardPanel {
+  column: string;
+  kind: "values" | "range" | "dates";
+  chart: ClassBalanceChart | HistogramChart | ValueBarsChart | null;
+  summary: string;
+  more?: number;
+  is_target: boolean;
+}
+
+export interface Dashboard {
+  n: number;
+  total: number;
+  filters: string;
+  kpis: { label: string; value: number | null; overall: number | null; unit: "rows" | "%" | null }[];
+  panels: DashboardPanel[];
 }

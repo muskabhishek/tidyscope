@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { api } from "../../lib/api";
+import { filterText, useFilters } from "../../lib/filters";
 import { fmtInt, fmtNum } from "../../lib/format";
 import { usePrefs } from "../../lib/prefs";
 import type { Analysis } from "../../lib/types";
@@ -13,10 +14,19 @@ export function DataTab({ id, analysis }: { id: string; analysis: Analysis }) {
   const { mode } = usePrefs();
   const [stage, setStage] = useState<"clean" | "raw">("clean");
   const [page, setPage] = useState(0);
+  const { filters } = useFilters();
+  const used = stage === "clean" ? filters : [];
+  // new filters → back to the first page
+  const filterKey = JSON.stringify(used);
+  const [seenKey, setSeenKey] = useState(filterKey);
+  if (seenKey !== filterKey) {
+    setSeenKey(filterKey);
+    setPage(0);
+  }
 
   const rows = useQuery({
-    queryKey: ["rows", id, stage, page],
-    queryFn: () => api.rows(id, stage, page * PAGE, PAGE),
+    queryKey: ["rows", id, stage, page, used],
+    queryFn: () => api.rows(id, stage, page * PAGE, PAGE, used),
     placeholderData: keepPreviousData,
   });
   const total = rows.data?.total ?? (stage === "clean" ? analysis.profile.n_rows : analysis.meta.n_rows);
@@ -43,6 +53,13 @@ export function DataTab({ id, analysis }: { id: string; analysis: Analysis }) {
         )}
         {rows.isFetching && <Spinner />}
       </div>
+      {filters.length > 0 && (
+        <p className="text-sm text-ink-2">
+          {stage === "clean"
+            ? `${fmtInt(total)} rows match the filters: ${filters.map(filterText).join(" · ")}.`
+            : "Filters apply to the cleaned data only — switch to Cleaned to see them."}
+        </p>
+      )}
 
       {rows.isError && <ErrorBox title="Couldn't load rows" message={(rows.error as Error).message} />}
 

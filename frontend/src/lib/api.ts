@@ -1,6 +1,9 @@
 import type {
   Analysis,
   ChatAnswer,
+  Dashboard,
+  Filter,
+  FilterOption,
   ModelState,
   PairExplanation,
   Rows,
@@ -57,8 +60,11 @@ export const api = {
     request<Analysis>(`/api/sessions/${id}/target`, { method: "PUT", ...json(choice) }),
   relationship: (id: string, a: string, b: string) =>
     request<PairExplanation>(`/api/sessions/${id}/relationship?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`),
-  ask: (id: string, question: string) =>
-    request<ChatAnswer>(`/api/sessions/${id}/chat`, { method: "POST", ...json({ question }) }),
+  ask: (id: string, question: string, filters: Filter[] = []) =>
+    request<ChatAnswer>(`/api/sessions/${id}/chat`, { method: "POST", ...json({ question, filters }) }),
+  filterOptions: (id: string) => request<FilterOption[]>(`/api/sessions/${id}/filters`),
+  explore: (id: string, filters: Filter[]) =>
+    request<Dashboard>(`/api/sessions/${id}/explore`, { method: "POST", ...json({ filters }) }),
   chatSuggestions: (id: string) => request<string[]>(`/api/sessions/${id}/chat/suggestions`),
   questions: (id: string) => request<SuggestedQuestion[]>(`/api/sessions/${id}/questions`),
   models: (id: string) => request<ModelState>(`/api/sessions/${id}/models`),
@@ -69,8 +75,11 @@ export const api = {
   deckUrl: (id: string, mode: string) => `${BASE}/api/sessions/${id}/export/deck?mode=${mode}`,
   modelCodeUrl: (id: string) => `${BASE}/api/sessions/${id}/models/code`,
   resetPlan: (id: string) => request<Analysis>(`/api/sessions/${id}/plan/reset`, { method: "POST" }),
-  rows: (id: string, stage: "raw" | "clean", offset: number, limit: number) =>
-    request<Rows>(`/api/sessions/${id}/rows?stage=${stage}&offset=${offset}&limit=${limit}`),
+  rows: (id: string, stage: "raw" | "clean", offset: number, limit: number, filters: Filter[] = []) =>
+    request<Rows>(
+      `/api/sessions/${id}/rows?stage=${stage}&offset=${offset}&limit=${limit}` +
+        (filters.length ? `&filters=${encodeURIComponent(JSON.stringify(filters))}` : ""),
+    ),
   remove: (id: string) => request<void>(`/api/sessions/${id}`, { method: "DELETE" }),
 
   eventsUrl: (id: string) => `${BASE}/api/sessions/${id}/events`,

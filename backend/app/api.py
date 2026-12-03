@@ -279,8 +279,26 @@ def get_model_code(session: SessionDep) -> PlainTextResponse:
     return PlainTextResponse(code, headers=headers)
 
 
+class Filter(BaseModel):
+    """One dashboard filter: `values` for labels, or `min`/`max` for a number or date range."""
+
+    column: str
+    values: list[str] | None = None
+    min: float | str | None = None
+    max: float | str | None = None
+
+
 class Question(BaseModel):
     question: str
+    filters: list[Filter] = []
+
+
+class FilterSet(BaseModel):
+    filters: list[Filter] = []
+
+
+def _filters(filters: list[Filter]) -> list[dict]:
+    return [f.model_dump(exclude_none=True) for f in filters]
 
 
 def _chat_engine(session: Session):
@@ -302,7 +320,37 @@ def chat(body: Question, session: SessionDep) -> dict:
     question = body.question.strip()
     if len(question) > 500:
         raise HTTPException(422, "Please keep questions under 500 characters.")
-    return _chat_engine(session).ask(question)
+    from engine.filters import FilterError
+
+    try:
+        return _chat_engine(session).ask_filtered(question, _filters(body.filters))
+    except FilterError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/sessions/{session_id}/filters")
+def filter_options(session: SessionDep) -> list[dict]:
+    """Columns that can be filtered, with their labels (and counts) or their range."""
+    from engine.filters import filter_options as options
+
+    result = ready(session).result
+    cached = getattr(session, "_filter_options", None)
+    if cached is None or cached[0] != id(result):
+        cached = (id(result), options(result.clean, result.profile))
+        session._filter_options = cached  # type: ignore[attr-defined]
+    return cached[1]
+
+
+@router.post("/sessions/{session_id}/explore")
+def explore(body: FilterSet, session: SessionDep) -> dict:
+    """Dashboard numbers and charts for the rows that pass the filters."""
+    from engine.explore import build_dashboard
+    from engine.filters import FilterError
+
+    try:
+        return build_dashboard(ready(session).result, _filters(body.filters), _chat_engine(session))
+    except FilterError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @router.get("/sessions/{session_id}/questions")
@@ -387,9 +435,20 @@ def get_rows(
     stage: Literal["raw", "clean"] = "clean",
     offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=500),
+    filters: str | None = Query(None, description="JSON list of dashboard filters (cleaned rows only)"),
 ) -> dict:
     result = ready(session).result
     df = result.clean if stage == "clean" else result.raw
+    if filters and stage == "clean":
+        from pydantic import TypeAdapter, ValidationError
+
+        from engine.filters import FilterError, apply_filters
+
+        try:
+            parsed = TypeAdapter(list[Filter]).validate_json(filters)
+            df = df[apply_filters(df, _filters(parsed)).mask]
+        except (ValidationError, FilterError) as exc:
+            raise HTTPException(422, f"Invalid filters: {exc}") from exc
     page = df.iloc[offset : offset + limit]
     data = json.loads(page.to_json(orient="split", date_format="iso", default_handler=str))
     return {
