@@ -331,14 +331,9 @@ def chat(body: Question, session: SessionDep) -> dict:
 @router.get("/sessions/{session_id}/filters")
 def filter_options(session: SessionDep) -> list[dict]:
     """Columns that can be filtered, with their labels (and counts) or their range."""
-    from engine.filters import filter_options as options
+    from engine.explore import cached_options
 
-    result = ready(session).result
-    cached = getattr(session, "_filter_options", None)
-    if cached is None or cached[0] != id(result):
-        cached = (id(result), options(result.clean, result.profile))
-        session._filter_options = cached  # type: ignore[attr-defined]
-    return cached[1]
+    return cached_options(ready(session).result)
 
 
 @router.post("/sessions/{session_id}/explore")

@@ -6,6 +6,8 @@ also shows the whole-file figure so the effect of a filter is visible at a glanc
 
 from __future__ import annotations
 
+import re
+
 import numpy as np
 import pandas as pd
 
@@ -14,6 +16,7 @@ from .questions import _diverse
 
 MAX_PANELS = 8
 MAX_BARS = 12
+BIRTH = re.compile(r"birth|\bdob\b|born", re.I)  # birth dates say little as a timeline
 
 
 def _mean(s: pd.Series) -> float | None:
@@ -81,7 +84,7 @@ def build_dashboard(result, filters: list[dict] | None, eng=None) -> dict:
     applied = apply_filters(df, filters)
     sub = df[applied.mask]
     sub_prof = profile_subset(sub, profile) if applied.active else profile
-    options = {o["column"]: o for o in filter_options(df, profile)}
+    options = {o["column"]: o for o in cached_options(result)}
 
     t = eda["target"]["analysis"]
     target = eda["target"]["column"] if t else None
@@ -105,15 +108,19 @@ def build_dashboard(result, filters: list[dict] | None, eng=None) -> dict:
     cols = [c for c in options if c != target]
     cols.sort(key=rank)
     if eng is not None:  # skip near-copies (Systolic vs Diastolic BP) when a chat engine is at hand
-        cols = [c for c in cols if c not in _diverse_drop(eng, cols)]
+        drop = _diverse_drop(eng, cols)
+        cols = [c for c in cols if c not in drop]
     nums = [c for c in cols if options[c]["kind"] == "range" and not options[c].get("values")]
     for c in nums[: 4 - len(kpis) + 1]:
         kpis.append({"label": f"Average {c}", "value": _mean(sub[c]), "overall": _mean(df[c]), "unit": None})
     kpis = kpis[:4]
 
     panels = []
-    ordered = ([target] if target in options else []) + [c for c in cols if options[c]["kind"] == "dates"] + \
-              [c for c in cols if options[c]["kind"] != "dates"]
+    # one event timeline (order date, loan date) leads; other dates, such as birth dates, go last
+    dates = [c for c in cols if options[c]["kind"] == "dates"]
+    lead = [c for c in dates if not BIRTH.search(str(c))][:1]
+    ordered = ([target] if target in options else []) + lead + \
+              [c for c in cols if options[c]["kind"] != "dates"] + [c for c in dates if c not in lead]
     for c in ordered:
         if len(panels) >= MAX_PANELS:
             break
@@ -129,6 +136,15 @@ def build_dashboard(result, filters: list[dict] | None, eng=None) -> dict:
         "kpis": [{**k, "value": _clean(k["value"]), "overall": _clean(k["overall"])} for k in kpis],
         "panels": panels,
     }
+
+
+def cached_options(result) -> list[dict]:
+    """Filter options depend only on the cleaned data, so they're computed once per analysis result."""
+    cached = getattr(result, "_filter_options", None)
+    if cached is None:
+        cached = filter_options(result.clean, result.profile)
+        result._filter_options = cached
+    return cached
 
 
 def _diverse_drop(eng, cols: list[str]) -> set[str]:

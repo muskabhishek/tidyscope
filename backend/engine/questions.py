@@ -30,10 +30,11 @@ def _nums(eng, exclude=()) -> list[str]:
 
 
 def _strength(eng, a: str, b: str) -> float:
-    for p in (eng.eda.get("associations") or {}).get("pairs", []):
-        if {p["a"], p["b"]} == {a, b}:
-            return p["value"] or 0
-    return 0.0
+    pairs = getattr(eng, "_pair_strength", None)
+    if pairs is None:  # index the pairs once: wide files have hundreds of them
+        pairs = {frozenset((p["a"], p["b"])): p["value"] or 0 for p in (eng.eda.get("associations") or {}).get("pairs", [])}
+        eng._pair_strength = pairs
+    return pairs.get(frozenset((a, b)), 0.0)
 
 
 def _diverse(eng, cols: list[str]) -> list[str]:
