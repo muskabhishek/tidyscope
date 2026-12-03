@@ -32,19 +32,24 @@ ENTITIES = [
 
 # Themes the columns are grouped into (a column can match one theme; first match wins).
 THEMES = [
+    # first, so "Hours_Studied" isn't "time" and "Extracurricular_Activities" isn't "health"
+    ("study and performance", ["exam", "grade", "marks", "gpa", "cgpa", "studied", "study", "school", "teacher",
+                               "tutor", "attendance", "homework", "motivation", "peer", "extracurricular",
+                               "learning", "scores"]),
     ("personal details", ["age", "gender", "sex", "occupation", "education", "marital", "employment",
                           "birth", "dob", "name", "family", "income"]),
     ("health", ["bmi", "blood", "heart", "sleep", "stress", "disease", "disorder", "steps", "activity",
                 "weight", "height", "pressure", "glucose", "cholesterol", "symptom"]),
     ("money", ["amount", "price", "fare", "cost", "salary", "balance", "revenue", "tip", "payment", "loan",
                "emi", "fee", "tax", "discount", "refund", "sanction", "disburs", "instal", "ltv", "value"]),
-    ("credit history", ["credit", "acct", "account", "overdue", "delinquent", "inquir", "score", "history"]),
+    ("credit history", ["credit", "acct", "account", "overdue", "delinquent", "inquir", "cns", "cibil", "bureau",
+                        "history"]),
     ("time", ["date", "time", "year", "month", "day", "hour", "duration"]),
     ("location", ["city", "state", "country", "region", "pincode", "pin", "zip", "lat", "lon", "address",
                   "branch", "district", "market", "station", "location"]),
     ("products", ["product", "category", "item", "brand", "manufacturer", "supplier", "vendor", "model"]),
     ("identity documents", ["aadhar", "aadhaar", "pan", "voter", "passport", "driving", "mobile", "flag"]),
-    ("trip details", ["trip", "distance", "passenger", "pickup", "dropoff", "rate"]),
+    ("trip details", ["trip", "passenger", "pickup", "dropoff", "rate"]),
 ]
 
 

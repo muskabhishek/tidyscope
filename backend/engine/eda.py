@@ -30,7 +30,7 @@ DOMAIN_TARGET_HINT = re.compile(
     r"is[_\s]?spam|risk|result|status",
     re.I,
 )
-REGRESSION_HINT = re.compile(r"price|salary|income|revenue|sales|cost|charges|amount|value", re.I)
+REGRESSION_HINT = re.compile(r"price|salary|income|revenue|sales|cost|charges|amount|value|score|grade|marks|gpa", re.I)
 
 
 def strength_label(v: float) -> str:
