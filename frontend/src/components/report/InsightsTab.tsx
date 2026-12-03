@@ -5,6 +5,7 @@ import { INSIGHT_KIND_LABEL, MEASURE_LABEL, pValueText } from "../../lib/viz";
 import { ChartView } from "../charts/RelationCharts";
 import { TopValues } from "../charts/TopValues";
 import { Badge, Card, LevelIcon, SectionTitle } from "../ui";
+import { RelationshipsTab } from "./RelationshipsTab";
 import { TargetPicker } from "./TargetPicker";
 
 export function InsightsTab({ id, analysis }: { id: string; analysis: Analysis }) {
@@ -58,6 +59,11 @@ export function InsightsTab({ id, analysis }: { id: string; analysis: Analysis }
             ))}
           </div>
         )}
+      </section>
+
+      <section>
+        <SectionTitle>How the columns relate</SectionTitle>
+        <RelationshipsTab id={id} analysis={analysis} />
       </section>
     </div>
   );

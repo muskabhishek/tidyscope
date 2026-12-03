@@ -49,11 +49,11 @@ export function usePersistentState<T>(key: string, initial: T) {
 }
 
 // -------------------------------------------------------------------- route
-export type Route = { page: "home" } | { page: "session"; id: string; tab: string | null };
+export type Route = { page: "home" } | { page: "session"; id: string; tab: string | null; sub: string | null };
 
 function parseHash(hash: string): Route {
-  const m = hash.match(/^#\/s\/([0-9a-f]{32})(?:\/([a-z]+))?/);
-  return m ? { page: "session", id: m[1], tab: m[2] ?? null } : { page: "home" };
+  const m = hash.match(/^#\/s\/([0-9a-f]{32})(?:\/([a-z]+))?(?:\/([a-z]+))?/);
+  return m ? { page: "session", id: m[1], tab: m[2] ?? null, sub: m[3] ?? null } : { page: "home" };
 }
 
 export function useHashRoute() {

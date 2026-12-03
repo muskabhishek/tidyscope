@@ -305,6 +305,12 @@ def chat(body: Question, session: SessionDep) -> dict:
     return _chat_engine(session).ask(question)
 
 
+@router.get("/sessions/{session_id}/questions")
+def questions(session: SessionDep) -> list[dict]:
+    """Questions about this dataset, each verified to be answerable in Ask."""
+    return _chat_engine(session).questions()
+
+
 @router.get("/sessions/{session_id}/chat/suggestions")
 def chat_suggestions(session: SessionDep) -> list[str]:
     return _chat_engine(session).suggestions()

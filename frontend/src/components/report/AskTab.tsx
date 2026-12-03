@@ -29,7 +29,9 @@ export function AskTab({ id }: { id: string }) {
   const [turns, setTurns] = useState<Turn[]>(() => readSession<Turn[]>(storageKey, []));
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
-  const suggestions = useQuery({ queryKey: ["chat-suggestions", id], queryFn: () => api.chatSuggestions(id) });
+  // the same verified questions as the Overview (cached under the same key)
+  const questions = useQuery({ queryKey: ["questions", id], queryFn: () => api.questions(id), staleTime: 5 * 60_000 });
+  const starters = (questions.data ?? []).slice(0, 8).map((q) => q.question);
 
   // Effects must return nothing (or a cleanup fn) — newer browsers return a Promise from scrollIntoView.
   useEffect(() => {
@@ -55,6 +57,24 @@ export function AskTab({ id }: { id: string }) {
     ask.mutate({ question: q, turnId });
   };
 
+  // A question picked on the Overview arrives here and is answered straight away — exactly once.
+  const handledPending = useRef(false);
+  useEffect(() => {
+    if (handledPending.current) return;
+    handledPending.current = true;
+    const pendingKey = `chat-pending:${id}`;
+    const pending = readSession<string | null>(pendingKey, null);
+    if (!pending) return;
+    try {
+      sessionStorage.removeItem(pendingKey);
+    } catch {
+      /* storage blocked: nothing to clean up */
+    }
+    send(pending);
+    // run once on arrival; `send` is stable enough for a one-off call
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     send(input);
@@ -70,7 +90,7 @@ export function AskTab({ id }: { id: string }) {
             Answers are computed with rules and pandas on your cleaned data — no AI model reads your data, so questions it
             can't match are answered with “I couldn't match that” instead of a guess.
           </p>
-          <Chips items={suggestions.data ?? []} onPick={send} disabled={ask.isPending} />
+          <Chips items={starters} onPick={send} disabled={ask.isPending} />
         </Card>
       ) : (
         <div className="flex justify-end">
@@ -112,7 +132,7 @@ export function AskTab({ id }: { id: string }) {
           onChange={(e) => setInput(e.target.value)}
           maxLength={500}
           autoComplete="off"
-          placeholder={suggestions.data?.[0] ? `e.g. ${suggestions.data[0]}` : "Ask a question about the data"}
+          placeholder={starters[0] ? `e.g. ${starters[0]}` : "Ask a question about the data"}
           className="min-w-0 flex-1 bg-transparent px-2 text-sm outline-none placeholder:text-ink-3"
         />
         <Button type="submit" variant="primary" disabled={!input.trim() || ask.isPending}>

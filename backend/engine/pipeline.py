@@ -10,6 +10,7 @@ import pandas as pd
 
 from .cleaner import LogEntry, apply_plan, build_plan
 from .codegen import cleaning_script
+from .describe import describe_dataset
 from .eda import AUTO, run_eda
 from .ingest import IngestMeta, load_file
 from .operations import Operation
@@ -54,6 +55,7 @@ class AnalysisResult:
             "log": [entry.to_dict() for entry in self.log],
             "profile": self.profile,
             "eda": self.eda,
+            "about": describe_dataset(self),
             "code": self.code(),
         }
 

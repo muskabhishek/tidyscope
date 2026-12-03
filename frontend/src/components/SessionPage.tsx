@@ -12,10 +12,11 @@ import { Button, Card, cx, ErrorBox, Spinner } from "./ui";
 interface Props {
   id: string;
   tab: string | null;
+  sub: string | null;
   navigate: (path: string) => void;
 }
 
-export function SessionPage({ id, tab, navigate }: Props) {
+export function SessionPage({ id, tab, sub, navigate }: Props) {
   const { summary, error } = useSessionStream(id);
   const recent = useRecentSessions();
   const ready = summary?.status === "ready";
@@ -43,7 +44,7 @@ export function SessionPage({ id, tab, navigate }: Props) {
     return <ErrorBox title={`We couldn't read “${summary.filename}”`} message={summary.error ?? "Unknown error."} action={home} />;
   }
   if (ready && analysis.data) {
-    return <Report id={id} analysis={analysis.data} tab={tab} navigate={navigate} />;
+    return <Report id={id} analysis={analysis.data} tab={tab} sub={sub} navigate={navigate} />;
   }
   if (analysis.isError) {
     return <ErrorBox title="Couldn't load the results" message={(analysis.error as Error).message} action={home} />;

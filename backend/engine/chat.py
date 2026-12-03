@@ -92,6 +92,7 @@ class Vocab:
     column_tokens: dict[frozenset, str] = field(default_factory=dict)
     token_alias: dict[str, str] = field(default_factory=dict)  # unique content word -> column
     values: dict[str, list[tuple[str, str]]] = field(default_factory=dict)  # phrase -> [(column, value)]
+    labels: dict[str, dict[str, str]] = field(default_factory=dict)  # column -> number label -> value ("1")
 
 
 def build_vocab(clean: pd.DataFrame, profile: dict) -> Vocab:
@@ -116,7 +117,12 @@ def build_vocab(clean: pd.DataFrame, profile: dict) -> Vocab:
             continue
         for val in clean[col].dropna().astype(str).unique()[:200]:
             n = norm(val)
-            if not n or n.isdigit():
+            if n.isdigit():
+                # "1" alone is ambiguous, so number labels only count right after their column's name
+                # ("loan_default 1") — see the column-number step in parse().
+                v.labels.setdefault(col, {})[n] = val
+                continue
+            if not n:
                 continue
             for key in {n, " ".join(singular(w) for w in n.split())}:
                 v.values.setdefault(key, []).append((col, val))
@@ -223,6 +229,12 @@ def parse(question: str, vocab: Vocab) -> Parsed:
             take(i, 1, Mention("value", *_pick_value(vocab.values[best_val[0]], mentioned_cols), i, i + 1))
         elif best_col:
             take(i, 1, Mention("column", vocab.column_names[best_col[0]], None, i, i + 1))
+
+    # 4) a category column followed by one of its number labels: "loan_default 1", "Pclass 3"
+    for m in [m for m in mentions if m.kind == "column"]:
+        labels = vocab.labels.get(m.column)
+        if labels and m.end < len(tokens) and not used[m.end] and tokens[m.end] in labels:
+            take(m.end, 1, Mention("value", m.column, labels[tokens[m.end]], m.end, m.end + 1))
 
     mentions.sort(key=lambda m: m.start)
     p = Parsed(text=text, tokens=tokens, mentions=mentions)
@@ -341,6 +353,22 @@ class Engine:
         self.vocab = build_vocab(self.df, self.profile)
         self.n = len(self.df)
         self.where = Where(self.df)
+        self._prep = None
+        self._questions: list[dict] | None = None
+
+    def prep(self):
+        """EDA-prepared frame (sampled, typed), built once per engine — relationship questions reuse it."""
+        if self._prep is None:
+            self._prep = prepare(self.df, self.profile)
+        return self._prep
+
+    def questions(self) -> list[dict]:
+        """Verified questions for this dataset (see engine/questions.py), computed once."""
+        if self._questions is None:
+            from .questions import suggest_questions
+
+            self._questions = suggest_questions(self)
+        return self._questions
 
     # ------------------------------------------------------------ filtering
     def mask(self, value_filters, numeric_filters):
@@ -409,6 +437,10 @@ class Engine:
         same_col_values = [(c, v) for c, v in p.value_filters if len(v) > 1]
         if not group and same_col_values and measure_cols:  # "compare sleep of nurses and doctors"
             group = same_col_values[0][0]
+        # "what percentage of each <group> have <condition>" -> rate per group
+        cond_vf = [(c, v) for c, v in p.value_filters if c != group]
+        if group and p.pct and (cond_vf or p.numeric_filters) and not measure_cols:
+            return self.rate_by(group, cond_vf, p.numeric_filters)
         if group and (measure_cols or p.agg) and not (p.count and not measure_cols):
             measure = next((c for c in measure_cols if c != group), None)
             if measure:
@@ -591,6 +623,50 @@ class Engine:
         return _answer("count", understood, learn, analyst, business, code=f"df[{mcode}].shape[0]", sql=sql,
                        suggestions=self._follow_for_filter(vf))
 
+    def rate_by(self, group: str, vf, nf) -> dict:
+        """Share of rows meeting a condition, within each group (e.g. default rate per state)."""
+        cmask, chuman, ccode = self.mask(vf, nf)
+        g = self.df[group]
+        frame = pd.DataFrame({"g": g.astype("string"), "hit": cmask.astype(float)})[g.notna()]
+        stats = frame.groupby("g", observed=True)["hit"].agg(["mean", "count"])
+        if stats.empty:
+            return self.no_rows(chuman)
+        min_n = max(5, int(0.02 * len(frame)))
+        ranked = stats.sort_values("mean", ascending=False)
+        big = ranked[ranked["count"] >= min_n]
+        head = big if not big.empty else ranked
+        top_g, top_v = head.index[0], head["mean"].iloc[0]
+        low_g, low_v = head.index[-1], head["mean"].iloc[-1]
+        overall = float(cmask.mean())
+        cond = have_phrase(vf, nf)
+        understood = f"Share of rows with {chuman}, within each {group}"
+        business = (f"'{top_g}' has the highest share with {cond} ({top_v:.0%}) and '{low_g}' the lowest ({low_v:.0%}), "
+                    f"compared with {overall:.0%} overall.")
+        analyst = (f"Rate of {chuman} by {group}: max {top_v:.1%} ('{top_g}'), min {low_v:.1%} ('{low_g}'), "
+                   f"overall {overall:.1%}; {len(ranked)} groups.")
+        learn = business + (f" For each {group} we counted the rows with {cond} and divided by that group's size, "
+                            "so big and small groups can be compared fairly."
+                            + (f" Groups with fewer than {min_n} rows aren't used for highest/lowest." if len(big) < len(ranked) else ""))
+        chart = {"type": "value_bars", "label": f"% with {cond} per {group}",
+                 "items": [{"label": str(k), "value": round(float(v) * 100, 2), "n": int(n)}
+                           for k, (v, n) in ranked.head(15).iterrows()]}
+        table = {"columns": [group, "% with " + cond, "rows"],
+                 "rows": [[str(k), round(float(v) * 100, 2), int(n)] for k, (v, n) in ranked.iterrows()]}
+        code = (f"hit = {ccode}\n"
+                f"(hit.groupby(df[{_q(group)}], observed=True).mean() * 100).sort_values(ascending=False)")
+        cond_sql = " AND ".join(self.where.conditions(vf, nf))
+        sql = lines(
+            f"SELECT {ident(group)},",
+            f"       AVG(CASE WHEN {cond_sql} THEN 1.0 ELSE 0 END) * 100 AS percent,",
+            "       COUNT(*) AS rows",
+            f"FROM {TABLE}",
+            f"WHERE {ident(group)} IS NOT NULL",
+            f"GROUP BY {ident(group)}",
+            "ORDER BY percent DESC",
+        )
+        return _answer("rate_by", understood, learn, analyst, business, chart=chart, table=table, code=code, sql=sql,
+                       suggestions=[f"What affects {vf[0][0]}?" if vf else f"Distribution of {nf[0][0]}"])
+
     def count_by(self, p: Parsed, group: str) -> dict:
         vf = [(c, v) for c, v in p.value_filters if c != group]
         mask, human, mcode = self.mask(vf, p.numeric_filters)
@@ -664,7 +740,7 @@ class Engine:
         return self.top_values(col, 10)
 
     def relationship(self, a: str, b: str) -> dict:
-        prep = prepare(self.df, self.profile)
+        prep = self.prep()
         if a not in prep.kinds or b not in prep.kinds or a == b:
             bad = a if a not in prep.kinds else b
             return _same("relationship", f"Relationship between {a} and {b}",
@@ -695,7 +771,7 @@ class Engine:
                        suggestions=[f"What affects {b}?", f"Distribution of {a}"])
 
     def drivers(self, target: str) -> dict:
-        prep = prepare(self.df, self.profile)
+        prep = self.prep()
         if target not in prep.kinds:
             return _same("drivers", f"What relates to {target}", f"I can't analyse '{target}'.", ok=False)
         rows = []
@@ -849,31 +925,8 @@ class Engine:
         return []
 
     def suggestions(self) -> list[str]:
-        out: list[str] = []
-        target = self.eda["target"]["column"]
-        if target:
-            out.append(f"What affects {target}?")
-        for ins in self.eda.get("insights") or []:
-            ch = ins.get("chart") or {}
-            if ch.get("type") == "stacked_share" and len(out) < 3:
-                from .insights import best_lift
-
-                lift = best_lift(ch, self.profile["n_rows"])
-                if lift:
-                    out.append(f"How many with {ch['row_column']} {lift['row']} have {ch['series_column']} {lift['cls']}?")
-                    break
-        cats, nums = self._cat_suggestions(), self._num_suggestions()
-        if cats and nums:
-            out.append(f"Which {cats[0]} has the highest average {nums[0]}?")
-        pairs = (self.eda.get("associations") or {}).get("pairs") or []
-        pair = next((pp for pp in pairs if target not in (pp["a"], pp["b"])), None)
-        if pair:
-            out.append(f"Relationship between {pair['a']} and {pair['b']}")
-        if nums:
-            out.append(f"Distribution of {nums[-1]}")
-        out.append("Any duplicates?")
-        return out[:6]
-
+        """A short list of verified questions (the first few of questions())."""
+        return [q["question"] for q in self.questions()[:6]]
 
 def answer_question(result, question: str, ml: dict | None = None) -> dict:
     eng = Engine(result, ml)

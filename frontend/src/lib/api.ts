@@ -1,4 +1,13 @@
-import type { Analysis, ChatAnswer, ModelState, PairExplanation, Rows, Sample, SessionSummary } from "./types";
+import type {
+  Analysis,
+  ChatAnswer,
+  ModelState,
+  PairExplanation,
+  Rows,
+  Sample,
+  SessionSummary,
+  SuggestedQuestion,
+} from "./types";
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
 
@@ -51,6 +60,7 @@ export const api = {
   ask: (id: string, question: string) =>
     request<ChatAnswer>(`/api/sessions/${id}/chat`, { method: "POST", ...json({ question }) }),
   chatSuggestions: (id: string) => request<string[]>(`/api/sessions/${id}/chat/suggestions`),
+  questions: (id: string) => request<SuggestedQuestion[]>(`/api/sessions/${id}/questions`),
   models: (id: string) => request<ModelState>(`/api/sessions/${id}/models`),
   trainModels: (id: string) => request<ModelState>(`/api/sessions/${id}/models`, { method: "POST" }),
   reportUrl: (id: string, mode: string, download: boolean) =>

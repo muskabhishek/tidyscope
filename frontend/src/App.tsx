@@ -10,12 +10,12 @@ export default function App() {
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <ErrorBoundary resetKey={resetKey}>
           {route.page === "home" ? (
             <HomePage navigate={navigate} />
           ) : (
-            <SessionPage key={route.id} id={route.id} tab={route.tab} navigate={navigate} />
+            <SessionPage key={route.id} id={route.id} tab={route.tab} sub={route.sub} navigate={navigate} />
           )}
         </ErrorBoundary>
       </main>

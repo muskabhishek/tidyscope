@@ -143,7 +143,22 @@ export interface Analysis {
   log: LogEntry[];
   profile: Profile;
   eda: Eda;
+  about: About;
   code: string;
+}
+
+/** Plain-language "what is this data about", built from the data's own columns (backend/engine/describe.py). */
+export interface About {
+  about: Record<Mode, string>;
+  entity: string;
+  themes: { name: string; columns: string[] }[];
+}
+
+/** A question about this dataset that the Ask engine has verified it can answer. */
+export interface SuggestedQuestion {
+  question: string;
+  category: "outcome" | "compare" | "relationship" | "explore" | "quality";
+  intent: string;
 }
 
 export interface Rows {
