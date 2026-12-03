@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { api } from "../../lib/api";
 import { MODE_INFO, usePrefs } from "../../lib/prefs";
+import type { ModelState } from "../../lib/types";
 import { IconChevron, IconDownload } from "../icons";
 import { Button, cx, LevelIcon, Spinner } from "../ui";
 
@@ -43,17 +44,44 @@ export function ExportMenu({ id }: { id: string }) {
   const models = useQuery({ queryKey: ["models", id], queryFn: () => api.models(id), staleTime: 0, enabled: open });
   const trained = models.data?.status === "ready" && !models.data.stale;
   const qc = useQueryClient();
-  const [deckState, setDeckState] = useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
+  const [deckState, setDeckState] = useState<{ busy: boolean; error: string | null; note: string | null }>({
+    busy: false,
+    error: null,
+    note: null,
+  });
+
+  /**
+   * The deck's model slides need trained models. Training can take minutes on a small server, longer than a
+   * proxy lets one request run, so train in the background first (with progress) and download the deck after.
+   */
+  const trainForDeck = async () => {
+    let st: ModelState;
+    try {
+      st = await api.models(id);
+      if (st.status === "ready" && !st.stale) return;
+      if (st.status !== "running") st = await api.trainModels(id);
+    } catch {
+      return; // no target chosen, for example: the deck simply has no model slides
+    }
+    while (st.status === "running") {
+      setDeckState({ busy: true, error: null, note: `Training models for the deck: ${Math.round(st.progress * 100)}%…` });
+      await new Promise((r) => window.setTimeout(r, 2000));
+      st = await api.models(id);
+    }
+    qc.invalidateQueries({ queryKey: ["models", id] });
+  };
 
   const downloadDeck = async () => {
-    setDeckState({ busy: true, error: null });
+    setDeckState({ busy: true, error: null, note: null });
     try {
+      await trainForDeck();
+      setDeckState({ busy: true, error: null, note: "Preparing slides…" });
       await downloadFile(api.deckUrl(id, mode), "presentation.pptx");
-      setDeckState({ busy: false, error: null });
+      setDeckState({ busy: false, error: null, note: null });
       qc.invalidateQueries({ queryKey: ["models", id] }); // the export may have trained the models
       setOpen(false);
     } catch (e) {
-      setDeckState({ busy: false, error: (e as Error).message });
+      setDeckState({ busy: false, error: (e as Error).message, note: null });
     }
   };
 
@@ -132,10 +160,10 @@ export function ExportMenu({ id }: { id: string }) {
               </div>
               <div className="text-xs text-ink-3">
                 {deckState.busy
-                  ? trained
-                    ? "Preparing slides…"
-                    : "Training models and preparing slides — about 10 seconds…"
-                  : "Slides for your manager: findings, best model, next steps — editable charts"}
+                  ? (deckState.note ?? "Preparing…")
+                  : trained
+                    ? "Slides for your manager: findings, best model, next steps — editable charts"
+                    : "Slides for your manager: findings, best model, next steps. Models are trained first if needed."}
               </div>
             </button>
             {deckState.error && (

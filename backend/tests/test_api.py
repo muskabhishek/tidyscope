@@ -305,3 +305,8 @@ def test_bad_filters_get_a_clear_error(client, sleep_session):
     assert r.status_code == 422 and "Nope" in r.json()["detail"]
     r = client.get(f"/api/sessions/{sid}/rows", params={"filters": "not json"})
     assert r.status_code == 422
+
+
+def test_limits_report_the_configured_upload_size(tmp_path):
+    with make_client(tmp_path, max_upload_mb=25) as c:
+        assert c.get("/api/limits").json() == {"max_upload_mb": 25}

@@ -88,6 +88,12 @@ def health() -> dict:
     return {"status": "ok"}
 
 
+@router.get("/limits")
+def limits(request: Request) -> dict:
+    """Limits the UI should show and check before uploading (they differ between local and hosted setups)."""
+    return {"max_upload_mb": request.app.state.settings.max_upload_mb}
+
+
 def _samples(request: Request) -> dict[str, Path]:
     folder: Path = request.app.state.settings.samples_dir
     if not folder.exists():
@@ -404,6 +410,9 @@ def _models_for_deck(session: Session) -> dict | None:
     result = session.result
     if fresh is not None or result.eda["target"]["column"] is None:
         return fresh
+    if session.ml_status in {"running", "error"}:
+        # training is under way in the background (the UI waits for it), or it just failed: don't block this request
+        return None
     key = session.model_key()
     try:
         models = train_models(result.clean, result.profile, result.eda)

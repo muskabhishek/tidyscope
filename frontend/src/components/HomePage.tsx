@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRef, useState, type DragEvent } from "react";
 
-import { MAX_UPLOAD_MB, SUPPORTED_EXTENSIONS } from "../config";
+import { DEFAULT_MAX_UPLOAD_MB, SUPPORTED_EXTENSIONS } from "../config";
 import { api, uploadFile } from "../lib/api";
 import { fmtBytes } from "../lib/format";
 import { useRecentSessions } from "../lib/hooks";
@@ -28,6 +28,9 @@ export function HomePage({ navigate }: { navigate: (path: string) => void }) {
   });
   const sample = useMutation({ mutationFn: api.startSample, onSuccess: open });
   const samples = useQuery({ queryKey: ["samples"], queryFn: api.samples });
+  // the server's real upload limit (25 MB on the hosted demo, 100 MB locally)
+  const limits = useQuery({ queryKey: ["limits"], queryFn: api.limits, staleTime: Infinity });
+  const maxMb = limits.data?.max_upload_mb ?? DEFAULT_MAX_UPLOAD_MB;
 
   const pick = (file: File | undefined) => {
     setLocalError(null);
@@ -37,8 +40,8 @@ export function HomePage({ navigate }: { navigate: (path: string) => void }) {
     if (!SUPPORTED_EXTENSIONS.includes(ext)) {
       return setLocalError(`“${file.name}” isn't a supported file. Use CSV or Excel (${SUPPORTED_EXTENSIONS.join(", ")}).`);
     }
-    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
-      return setLocalError(`“${file.name}” is ${fmtBytes(file.size)}; the limit is ${MAX_UPLOAD_MB} MB.`);
+    if (file.size > maxMb * 1024 * 1024) {
+      return setLocalError(`“${file.name}” is ${fmtBytes(file.size)}; the limit here is ${maxMb} MB.`);
     }
     upload.mutate(file);
   };
@@ -60,7 +63,7 @@ export function HomePage({ navigate }: { navigate: (path: string) => void }) {
       </section>
 
       <section className="mx-auto max-w-3xl">
-        <Dropzone onFile={pick} busy={busy} progress={uploadProgress} />
+        <Dropzone onFile={pick} busy={busy} progress={uploadProgress} maxMb={maxMb} />
         {error && (
           <div className="mt-3">
             <ErrorBox title="That didn't work" message={error} />
@@ -138,10 +141,12 @@ function Dropzone({
   onFile,
   busy,
   progress,
+  maxMb,
 }: {
   onFile: (f: File | undefined) => void;
   busy: boolean;
   progress: number | null;
+  maxMb: number;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -188,7 +193,7 @@ function Dropzone({
             <IconUpload size={22} />
           </div>
           <div className="font-medium">Drag a file here</div>
-          <div className="mt-1 text-sm text-ink-3">CSV, TSV or Excel · up to {MAX_UPLOAD_MB} MB</div>
+          <div className="mt-1 text-sm text-ink-3">CSV, TSV or Excel · up to {maxMb} MB</div>
           <Button variant="primary" className="mt-4" disabled={busy} onClick={() => input.current?.click()}>
             Choose a file
           </Button>

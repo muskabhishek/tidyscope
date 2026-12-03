@@ -50,6 +50,7 @@ const json = (body: unknown): RequestInit => ({
 
 export const api = {
   samples: () => request<Sample[]>("/api/samples"),
+  limits: () => request<{ max_upload_mb: number }>("/api/limits"),
   startSample: (id: string) =>
     request<SessionSummary>(`/api/samples/${encodeURIComponent(id)}/sessions`, { method: "POST" }),
   session: (id: string) => request<SessionSummary>(`/api/sessions/${id}`),

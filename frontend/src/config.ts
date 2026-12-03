@@ -2,7 +2,8 @@
 export const APP_NAME = "Tidyscope";
 
 export const SUPPORTED_EXTENSIONS = [".csv", ".tsv", ".txt", ".xlsx", ".xlsm"];
-export const MAX_UPLOAD_MB = 100;
+/** Used only until the server reports its real limit (GET /api/limits); the smallest deployed limit. */
+export const DEFAULT_MAX_UPLOAD_MB = 25;
 
 // Must match backend/engine/pipeline.py STAGES.
 export const STAGES: { key: string; label: string }[] = [
